@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #0b0b0c;
+  --ink: #f5f0e6;
+  --clay: #e9c46a;
+  --chrome-bg: #0b0b0c;
+  --chrome-fg: #f5f0e6;
+  --header-h: 4rem;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html {
+  background: var(--paper);
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-feature-settings: "ss01" on, "cv11" on;
+}
+
+::selection {
+  background: #e9c46a;
+  color: #14110a;
+}
+
+@layer utilities {
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .app-scroll {
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .app-screen {
+    height: 100dvh;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .font-feature-editorial {
+    font-variation-settings: "opsz" 100, "SOFT" 30, "WONK" 1;
+  }
+}
+
+@layer components {
+  .app-chrome {
+    color: var(--chrome-fg);
+    background-color: color-mix(in srgb, var(--chrome-bg) 82%, transparent);
+    border-color: color-mix(in srgb, var(--chrome-fg) 14%, transparent);
+    backdrop-filter: blur(20px) saturate(1.25);
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    transition:
+      color 0.45s ease,
+      background-color 0.45s ease,
+      border-color 0.45s ease;
+  }
+  .chrome-pill {
+    color: var(--chrome-fg);
+    border: 1px solid color-mix(in srgb, var(--chrome-fg) 22%, transparent);
+    background: color-mix(in srgb, var(--chrome-fg) 7%, transparent);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .chrome-pill:hover {
+    background: color-mix(in srgb, var(--chrome-fg) 13%, transparent);
+  }
+  .chrome-pill:active {
+    transform: scale(0.97);
+  }
+  .chrome-action {
+    color: var(--chrome-fg);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+  .chrome-action:active {
+    transform: scale(0.94);
+  }
+  .chrome-action[data-active="true"] {
+    color: var(--chrome-fg);
+  }
+  .chrome-hairline {
+    border-color: color-mix(in srgb, var(--chrome-fg) 13%, transparent);
+  }
+  .screen-hairline {
+    border-color: currentColor;
+    opacity: 0.22;
+  }
+  .sheet-panel {
+    background: #101011;
+    color: #f4efe4;
+    border: 1px solid rgb(244 239 228 / 0.12);
+    box-shadow: 0 -24px 80px -20px rgb(0 0 0 / 0.7);
+  }
+}
+
+@keyframes screen-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.screen-rise {
+  animation: screen-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes loader-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.loader-line {
+  animation: loader-pulse 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .app-scroll {
+    scroll-snap-type: none;
+  }
+}
