@@ -42,7 +42,7 @@ export const CATEGORIES: Category[] = [
     name: "Developer",
     kicker: "Build, ship, learn",
     blurb:
-      "Framework releases, language changes, AI tooling and the craft of making software.",
+      "Framework releases, language changes and sharp essays from the people building software.",
     tagline: "Ship, learn, repeat",
     face: "terminal",
     background: "#141a2e",

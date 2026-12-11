@@ -22,7 +22,10 @@ per field, no repeats.
 - The **AI** field is topped up automatically every day, mixing foundational
   AI history with current research.
 - The **Developer** field mixes live GitHub releases with framework, language,
-  tooling and software-craft cards.
+  tooling and software-craft cards. Its reading list is curated: individual
+  engineers and writers such as Simon Willison, Julia Evans, Dan Abramov, Josh
+  Comeau, Lea Verou, Dan Luu, Martin Fowler and matklad, alongside engineering
+  teams at Cloudflare, Stripe, Netflix, Discord, Slack, Shopify and others.
 - The **Y Combinator** field follows the Hacker News front page. Up to 20 fresh
   stories are filed every day, each linked to the original article and its HN
   discussion.

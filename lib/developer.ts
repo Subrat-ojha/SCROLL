@@ -46,87 +46,328 @@ type ReleaseCard = {
   example?: string;
 };
 
+type FeedKind = "person" | "engineering" | "product" | "community";
+
+// A deliberately opinionated reading list: people who explain the craft,
+// teams who show the machinery, and the major framework/language desks.
 const BLOG_FEEDS = [
-  {
-    name: "Y Combinator",
-    url: "https://www.ycombinator.com/blog/rss.xml",
-    home: "https://www.ycombinator.com/blog",
-  },
-  {
-    name: "Vercel",
-    url: "https://vercel.com/atom",
-    home: "https://vercel.com/blog",
-  },
-  {
-    name: "Next.js",
-    url: "https://nextjs.org/feed.xml",
-    home: "https://nextjs.org/blog",
-  },
-  {
-    name: "React",
-    url: "https://react.dev/rss.xml",
-    home: "https://react.dev/blog",
-  },
-  {
-    name: "The GitHub Blog",
-    url: "https://github.blog/feed/",
-    home: "https://github.blog/",
-  },
-  {
-    name: "Cloudflare",
-    url: "https://blog.cloudflare.com/rss/",
-    home: "https://blog.cloudflare.com/",
-  },
-  {
-    name: "Stripe",
-    url: "https://stripe.com/blog/feed.rss",
-    home: "https://stripe.com/blog",
-  },
-  {
-    name: "Netflix Tech Blog",
-    url: "https://netflixtechblog.com/feed",
-    home: "https://netflixtechblog.com/",
-  },
-  {
-    name: "Spotify Engineering",
-    url: "https://engineering.atspotify.com/feed/",
-    home: "https://engineering.atspotify.com/",
-  },
-  {
-    name: "Meta Engineering",
-    url: "https://engineering.fb.com/feed/",
-    home: "https://engineering.fb.com/",
-  },
-  {
-    name: "Fly.io",
-    url: "https://fly.io/blog/feed.xml",
-    home: "https://fly.io/blog/",
-  },
-  {
-    name: "Supabase",
-    url: "https://supabase.com/blog/rss.xml",
-    home: "https://supabase.com/blog",
-  },
+  // People
   {
     name: "Simon Willison",
     url: "https://simonwillison.net/atom/everything/",
     home: "https://simonwillison.net/",
-  },
-  {
-    name: "The Pragmatic Engineer",
-    url: "https://blog.pragmaticengineer.com/rss/",
-    home: "https://blog.pragmaticengineer.com/",
+    kind: "person",
   },
   {
     name: "Julia Evans",
     url: "https://jvns.ca/atom.xml",
     home: "https://jvns.ca/",
+    kind: "person",
+  },
+  {
+    name: "The Pragmatic Engineer",
+    url: "https://blog.pragmaticengineer.com/rss/",
+    home: "https://blog.pragmaticengineer.com/",
+    kind: "person",
+  },
+  {
+    name: "Dan Abramov",
+    url: "https://overreacted.io/rss.xml",
+    home: "https://overreacted.io/",
+    kind: "person",
+  },
+  {
+    name: "Josh W. Comeau",
+    url: "https://www.joshwcomeau.com/rss.xml",
+    home: "https://www.joshwcomeau.com/",
+    kind: "person",
+  },
+  {
+    name: "Cassidy Williams",
+    url: "https://cassidoo.co/rss.xml",
+    home: "https://cassidoo.co/",
+    kind: "person",
+  },
+  {
+    name: "Lea Verou",
+    url: "https://lea.verou.me/feed/",
+    home: "https://lea.verou.me/",
+    kind: "person",
+  },
+  {
+    name: "Chris Coyier",
+    url: "https://chriscoyier.net/feed/",
+    home: "https://chriscoyier.net/",
+    kind: "person",
+  },
+  {
+    name: "Ahmad Shadeed",
+    url: "https://ishadeed.com/feed.xml",
+    home: "https://ishadeed.com/",
+    kind: "person",
+  },
+  {
+    name: "Adam Argyle",
+    url: "https://nerdy.dev/rss.xml",
+    home: "https://nerdy.dev/",
+    kind: "person",
+  },
+  {
+    name: "Dan Luu",
+    url: "https://danluu.com/atom.xml",
+    home: "https://danluu.com/",
+    kind: "person",
+  },
+  {
+    name: "Charity Majors",
+    url: "https://charity.wtf/feed/",
+    home: "https://charity.wtf/",
+    kind: "person",
+  },
+  {
+    name: "Martin Fowler",
+    url: "https://martinfowler.com/feed.atom",
+    home: "https://martinfowler.com/",
+    kind: "person",
+  },
+  {
+    name: "matklad",
+    url: "https://matklad.github.io/feed.xml",
+    home: "https://matklad.github.io/",
+    kind: "person",
+  },
+  {
+    name: "Mitchell Hashimoto",
+    url: "https://mitchellh.com/feed.xml",
+    home: "https://mitchellh.com/",
+    kind: "person",
+  },
+  {
+    name: "TkDodo",
+    url: "https://tkdodo.eu/blog/rss.xml",
+    home: "https://tkdodo.eu/blog",
+    kind: "person",
+  },
+  {
+    name: "Drew DeVault",
+    url: "https://drewdevault.com/blog/index.xml",
+    home: "https://drewdevault.com/",
+    kind: "person",
+  },
+  {
+    name: "Hillel Wayne",
+    url: "https://buttondown.com/hillelwayne/rss",
+    home: "https://hillelwayne.com/",
+    kind: "person",
+  },
+  {
+    name: "Marc Brooker",
+    url: "https://brooker.co.za/blog/rss.xml",
+    home: "https://brooker.co.za/blog/",
+    kind: "person",
+  },
+  {
+    name: "Phil Eaton",
+    url: "https://notes.eatonphil.com/rss.xml",
+    home: "https://notes.eatonphil.com/",
+    kind: "person",
+  },
+  {
+    name: "Antirez",
+    url: "https://antirez.com/rss",
+    home: "https://antirez.com/",
+    kind: "person",
+  },
+  {
+    name: "BurntSushi",
+    url: "https://blog.burntsushi.net/index.xml",
+    home: "https://blog.burntsushi.net/",
+    kind: "person",
+  },
+  {
+    name: "Eli Bendersky",
+    url: "https://eli.thegreenplace.net/feeds/all.atom.xml",
+    home: "https://eli.thegreenplace.net/",
+    kind: "person",
+  },
+  {
+    name: "Will Larson",
+    url: "https://lethain.com/feeds/",
+    home: "https://lethain.com/",
+    kind: "person",
+  },
+  {
+    name: "Camille Fournier",
+    url: "https://www.elidedbranches.com/feeds/posts/default",
+    home: "https://www.elidedbranches.com/",
+    kind: "person",
+  },
+  {
+    name: "Jim Nielsen",
+    url: "https://blog.jim-nielsen.com/feed.xml",
+    home: "https://blog.jim-nielsen.com/",
+    kind: "person",
+  },
+  {
+    name: "Alex Russell",
+    url: "https://infrequently.org/feed/",
+    home: "https://infrequently.org/",
+    kind: "person",
+  },
+  {
+    name: "Jeff Atwood",
+    url: "https://blog.codinghorror.com/rss/",
+    home: "https://blog.codinghorror.com/",
+    kind: "person",
+  },
+
+  // Engineering teams
+  {
+    name: "Cloudflare",
+    url: "https://blog.cloudflare.com/rss/",
+    home: "https://blog.cloudflare.com/",
+    kind: "engineering",
+  },
+  {
+    name: "Stripe",
+    url: "https://stripe.com/blog/feed.rss",
+    home: "https://stripe.com/blog",
+    kind: "engineering",
+  },
+  {
+    name: "Netflix Tech Blog",
+    url: "https://netflixtechblog.com/feed",
+    home: "https://netflixtechblog.com/",
+    kind: "engineering",
+  },
+  {
+    name: "Spotify Engineering",
+    url: "https://engineering.atspotify.com/feed/",
+    home: "https://engineering.atspotify.com/",
+    kind: "engineering",
+  },
+  {
+    name: "Meta Engineering",
+    url: "https://engineering.fb.com/feed/",
+    home: "https://engineering.fb.com/",
+    kind: "engineering",
+  },
+  {
+    name: "Fly.io",
+    url: "https://fly.io/blog/feed.xml",
+    home: "https://fly.io/blog/",
+    kind: "engineering",
+  },
+  {
+    name: "Discord Engineering",
+    url: "https://discord.com/blog/rss.xml",
+    home: "https://discord.com/blog",
+    kind: "engineering",
+  },
+  {
+    name: "Slack Engineering",
+    url: "https://slack.engineering/feed/",
+    home: "https://slack.engineering/",
+    kind: "engineering",
+  },
+  {
+    name: "Shopify Engineering",
+    url: "https://shopify.engineering/blog.atom",
+    home: "https://shopify.engineering/",
+    kind: "engineering",
+  },
+  {
+    name: "GitLab",
+    url: "https://about.gitlab.com/atom.xml",
+    home: "https://about.gitlab.com/blog/",
+    kind: "engineering",
+  },
+  {
+    name: "Canva Engineering",
+    url: "https://www.canva.dev/blog/engineering/feed.xml",
+    home: "https://www.canva.dev/blog/engineering/",
+    kind: "engineering",
+  },
+  {
+    name: "Dropbox Tech",
+    url: "https://dropbox.tech/feed",
+    home: "https://dropbox.tech/",
+    kind: "engineering",
+  },
+  {
+    name: "PlanetScale",
+    url: "https://planetscale.com/blog/rss.xml",
+    home: "https://planetscale.com/blog",
+    kind: "engineering",
+  },
+  {
+    name: "Neon",
+    url: "https://neon.com/blog/rss.xml",
+    home: "https://neon.com/blog",
+    kind: "engineering",
+  },
+  {
+    name: "Rust Blog",
+    url: "https://blog.rust-lang.org/feed.xml",
+    home: "https://blog.rust-lang.org/",
+    kind: "engineering",
+  },
+  {
+    name: "Go Blog",
+    url: "https://go.dev/blog/feed.atom",
+    home: "https://go.dev/blog/",
+    kind: "engineering",
+  },
+  {
+    name: "TypeScript Blog",
+    url: "https://devblogs.microsoft.com/typescript/feed/",
+    home: "https://devblogs.microsoft.com/typescript/",
+    kind: "engineering",
+  },
+
+  // Framework and product desks
+  {
+    name: "Y Combinator",
+    url: "https://www.ycombinator.com/blog/rss.xml",
+    home: "https://www.ycombinator.com/blog",
+    kind: "community",
+  },
+  {
+    name: "Vercel",
+    url: "https://vercel.com/atom",
+    home: "https://vercel.com/blog",
+    kind: "product",
+  },
+  {
+    name: "Next.js",
+    url: "https://nextjs.org/feed.xml",
+    home: "https://nextjs.org/blog",
+    kind: "product",
+  },
+  {
+    name: "React",
+    url: "https://react.dev/rss.xml",
+    home: "https://react.dev/blog",
+    kind: "product",
+  },
+  {
+    name: "The GitHub Blog",
+    url: "https://github.blog/feed/",
+    home: "https://github.blog/",
+    kind: "product",
+  },
+  {
+    name: "Supabase",
+    url: "https://supabase.com/blog/rss.xml",
+    home: "https://supabase.com/blog",
+    kind: "product",
   },
 ] as const;
 
 type BlogPost = {
   feed: string;
   home: string;
+  kind: FeedKind;
   title: string;
   url: string;
   publishedAt: string;
@@ -152,6 +393,23 @@ function cleanText(value: unknown, max: number, min = 15) {
     .trim();
   if (text.length < min || text.length > max) return null;
   return text;
+}
+
+// Feed bodies are often much longer than the 1.8k we send to the model.
+// Keep the opening, trimmed at a word boundary, instead of dropping the post.
+function cleanExcerpt(value: unknown, max = 1800) {
+  if (typeof value !== "string") return null;
+  const text = value
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[#*_>`]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length < 40) return null;
+  if (text.length <= max) return text;
+  const slice = text.slice(0, max);
+  const space = slice.lastIndexOf(" ");
+  return `${slice.slice(0, space > 40 ? space : max).trim()}…`;
 }
 
 function parseJson(text: string) {
@@ -369,22 +627,88 @@ function parseFeed(xml: string, feed: (typeof BLOG_FEEDS)[number]): BlogPost[] {
       continue;
     }
     const url = new URL(link, feed.home).toString();
-    const excerpt = cleanText(rawContent, 1800, 40);
-    if (!excerpt) continue;
     posts.push({
       feed: feed.name,
       home: feed.home,
+      kind: feed.kind,
       title,
       url,
       publishedAt: published.toISOString(),
-      excerpt,
+      excerpt: cleanExcerpt(rawContent) ?? "",
       key: `blog:${url}`,
     });
   }
   return posts;
 }
 
-async function fetchBlogPosts(limit: number): Promise<BlogPost[]> {
+function byRecency(a: BlogPost, b: BlogPost) {
+  return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+}
+
+async function fetchPageExcerpt(rawUrl: string) {
+  try {
+    const response = await fetch(rawUrl, {
+      headers: {
+        Accept: "text/html,application/xhtml+xml",
+        "User-Agent": "Mozilla/5.0 ScrollFacts/1.0",
+      },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) return null;
+    const type = response.headers.get("content-type") ?? "";
+    if (!type.includes("text/html")) return null;
+    const html = (await response.text()).slice(0, 300_000);
+    const $ = cheerio.load(html);
+    const candidates = [
+      $('meta[property="og:description"]').attr("content"),
+      $('meta[name="description"]').attr("content"),
+      $('meta[name="twitter:description"]').attr("content"),
+      ...$("article p, main p, body p")
+        .map((_, element) => $(element).text())
+        .get(),
+    ];
+    for (const candidate of candidates) {
+      const excerpt = cleanExcerpt(candidate);
+      if (excerpt) return excerpt;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function pickBlogPosts(posts: BlogPost[], limit: number) {
+  const pools = {
+    person: posts.filter((post) => post.kind === "person").sort(byRecency),
+    engineering: posts
+      .filter((post) => post.kind === "engineering")
+      .sort(byRecency),
+    other: posts
+      .filter((post) => post.kind !== "person" && post.kind !== "engineering")
+      .sort(byRecency),
+  };
+  const indexes = { person: 0, engineering: 0, other: 0 };
+  const rotation = ["person", "engineering", "person", "other"] as const;
+  const picked: BlogPost[] = [];
+  const take = (key: keyof typeof pools) => pools[key][indexes[key]++];
+
+  // Mostly individual voices and engineering teams, with one desk slot.
+  for (let step = 0; picked.length < limit; step++) {
+    const want = rotation[step % rotation.length];
+    const post =
+      take(want) ??
+      (want === "person"
+        ? take("engineering") ?? take("other")
+        : want === "engineering"
+          ? take("person") ?? take("other")
+          : take("engineering") ?? take("person"));
+    if (!post) break;
+    picked.push(post);
+  }
+  return picked;
+}
+
+export async function fetchBlogPosts(limit: number): Promise<BlogPost[]> {
   const used = await getUsedWikiTitles();
   const results = await Promise.allSettled(
     BLOG_FEEDS.map(async (feed) => {
@@ -420,16 +744,20 @@ async function fetchBlogPosts(limit: number): Promise<BlogPost[]> {
     }
   }
 
-  return [...byFeed.values()]
-    .sort((a, b) => {
-      // Keep YC in the mix when it has an unused post, then favour recency.
-      if (a.feed === "Y Combinator" && b.feed !== "Y Combinator") return -1;
-      if (b.feed === "Y Combinator" && a.feed !== "Y Combinator") return 1;
-      return (
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-      );
-    })
-    .slice(0, limit);
+  // Some excellent feeds only publish titles. Fetch the article page so the
+  // writer still has enough evidence to work with.
+  const candidates = await Promise.all(
+    [...byFeed.values()].map(async (post) => {
+      if (post.excerpt.length >= 120) return post;
+      const excerpt = await fetchPageExcerpt(post.url);
+      return excerpt ? { ...post, excerpt } : post;
+    }),
+  );
+
+  return pickBlogPosts(
+    candidates.filter((post) => post.excerpt.length >= 40),
+    limit,
+  );
 }
 
 async function callBlogModel(posts: BlogPost[]) {
@@ -446,6 +774,8 @@ For each blog post, write one short card:
 - detail: 45-70 words. Why it matters and the mechanism or concrete detail behind it. Use only the supplied excerpt.
 - example: 15-30 words. A real workflow, migration or decision where a working developer would use this. If not supported, return "".
 - Do not write a generic summary of the whole article. Find one sharp, transferable insight.
+- If the post is a personal essay, keep the author's specific claim, number or opinion instead of sanding it into generic advice.
+- If the post is from an engineering team, name the system, constraint or trade-off that made the work interesting.
 - No invented benchmarks, dates, quotes or claims.
 - No markdown, no bullets.
 
@@ -456,6 +786,7 @@ Return one card for every post, in order.`;
   const sourceBlock = posts.map((post, index) => ({
     index,
     publication: post.feed,
+    kind: post.kind,
     title: post.title,
     publishedAt: post.publishedAt,
     excerpt: post.excerpt,
