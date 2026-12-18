@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <title>SCROLL — Design Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+Oriya:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: "Fraunces", Georgia, serif;
+        --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        --font-odia: "Noto Serif Oriya", Georgia, serif;
+        --ui-bg: #8be9fd;
+        --ui-fg: #061417;
+        --ui-accent: #0a6c7d;
+        --top-h: 3.6rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #070708;
+        color: #f5f0e6;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      ::selection {
+        background: var(--ui-accent);
+        color: var(--ui-bg);
+      }
+
+      .deck {
+        height: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+      }
+      .deck::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* ---------- chrome ---------- */
+      .progress {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: 2px;
+        z-index: 70;
+        background: color-mix(in srgb, var(--ui-fg) 11%, transparent);
+        transition: background-color 0.5s ease;
+      }
+      .progress i {
+        display: block;
+        height: 100%;
+        width: 20%;
+        background: var(--ui-accent);
+        transition:
+          width 0.65s cubic-bezier(0.2, 0.8, 0.2, 1),
+          background-color 0.5s ease;
+      }
+
+      .topbar {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: calc(env(safe-area-inset-top) + 1rem) clamp(1.1rem, 3vw, 2.6rem) 1.2rem;
+        color: var(--ui-fg);
+        pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--ui-bg) 82%, transparent),
+          color-mix(in srgb, var(--ui-bg) 32%, transparent) 55%,
+          transparent
+        );
+        transition:
+          color 0.5s ease,
+          background 0.5s ease;
+      }
+      .wordmark {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.34em;
+      }
+      .top-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+      .top-meta .rule {
+        width: 2rem;
+        height: 1px;
+        background: currentColor;
+        opacity: 0.4;
+      }
+      .top-meta .field-odia {
+        font-family: var(--font-odia);
+        letter-spacing: 0.02em;
+        text-transform: none;
+        font-size: 0.72rem;
+      }
+      .preview-tag {
+        font-family: var(--font-mono);
+        font-size: 0.55rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.55;
+        border: 1px solid color-mix(in srgb, var(--ui-fg) 22%, transparent);
+        padding: 0.22rem 0.5rem;
+        border-radius: 999px;
+      }
+
+      .controls {
+        position: fixed;
+        left: 50%;
+        bottom: calc(env(safe-area-inset-bottom) + 14px);
+        z-index: 65;
+        display: flex;
+        align-items: center;
+        gap: 0.1rem;
+        padding: 0.32rem;
+        border-radius: 999px;
+        color: var(--ui-fg);
+        background: color-mix(in srgb, var(--ui-bg) 64%, transparent);
+        border: 1px solid color-mix(in srgb, var(--ui-fg) 16%, transparent);
+        box-shadow:
+          0 18px 55px -14px rgba(0, 0, 0, 0.62),
+          inset 0 1px 0 color-mix(in srgb, var(--ui-fg) 12%, transparent);
+        backdrop-filter: blur(22px) saturate(1.35);
+        -webkit-backdrop-filter: blur(22px) saturate(1.35);
+        transform: translateX(-50%);
+        transition:
+          color 0.5s ease,
+          background-color 0.5s ease,
+          border-color 0.5s ease;
+      }
+      .ctrl {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        color: inherit;
+        opacity: 0.58;
+        transition:
+          opacity 0.2s ease,
+          background-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.2s ease;
+      }
+      .ctrl:hover {
+        opacity: 1;
+        background: color-mix(in srgb, var(--ui-fg) 9%, transparent);
+      }
+      .ctrl:active {
+        transform: scale(0.92);
+      }
+      .ctrl[aria-pressed="true"] {
+        opacity: 1;
+        color: var(--ui-accent);
+      }
+      .ctrl svg {
+        width: 17px;
+        height: 17px;
+      }
+      .ctrl-sep {
+        width: 1px;
+        height: 18px;
+        margin: 0 0.18rem;
+        background: color-mix(in srgb, var(--ui-fg) 15%, transparent);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(env(safe-area-inset-bottom) + 74px);
+        z-index: 90;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        background: #f5f0e6;
+        color: #14110a;
+        font-size: 0.72rem;
+        font-weight: 500;
+        box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        transform: translate(-50%, 8px);
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      /* ---------- cards ---------- */
+      .card {
+        --bg: #8be9fd;
+        --fg: #061417;
+        --accent: #0a6c7d;
+        position: relative;
+        height: 100dvh;
+        overflow: hidden;
+        isolation: isolate;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .card[data-field="ai"] {
+        --bg: #8be9fd;
+        --fg: #061417;
+        --accent: #0a6c7d;
+      }
+      .card[data-field="space"] {
+        --bg: #111322;
+        --fg: #f4ead5;
+        --accent: #d7b26a;
+      }
+      .card[data-field="odia"] {
+        --bg: #f1e3c8;
+        --fg: #241408;
+        --accent: #b23a1f;
+      }
+      .card[data-field="history"] {
+        --bg: #d24b2a;
+        --fg: #fff4e8;
+        --accent: #ffd2b8;
+      }
+      .card[data-field="developer"] {
+        --bg: #141a2e;
+        --fg: #e7ecff;
+        --accent: #93a6ff;
+      }
+
+      .card-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            900px 620px at 84% 16%,
+            color-mix(in srgb, var(--accent) 22%, transparent),
+            transparent 64%
+          ),
+          radial-gradient(
+            760px 560px at 4% 100%,
+            color-mix(in srgb, var(--fg) 9%, transparent),
+            transparent 64%
+          );
+      }
+      .card[data-field="space"] .card-bg {
+        background:
+          radial-gradient(
+            820px 600px at 78% 22%,
+            color-mix(in srgb, var(--accent) 18%, transparent),
+            transparent 64%
+          ),
+          radial-gradient(
+            600px 420px at 0% 100%,
+            rgba(76, 88, 180, 0.16),
+            transparent 65%
+          );
+      }
+
+      .grain {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        opacity: 0.16;
+        mix-blend-mode: soft-light;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+        background-size: 180px 180px;
+      }
+
+      .ghost-ordinal {
+        position: absolute;
+        right: -0.05em;
+        bottom: -0.17em;
+        z-index: 0;
+        pointer-events: none;
+        user-select: none;
+        font-family: var(--font-display);
+        font-size: clamp(17rem, 38vw, 40rem);
+        font-weight: 300;
+        line-height: 0.74;
+        letter-spacing: -0.09em;
+        color: color-mix(in srgb, var(--accent) 13%, transparent);
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 30,
+          "WONK" 1;
+        transform: translate3d(0, 0, 0);
+        transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .card.is-active .ghost-ordinal {
+        transform: translate3d(0, -0.035em, 0);
+      }
+
+      /* ---------- background art ---------- */
+      .card-art {
+        position: absolute;
+        z-index: 0;
+        pointer-events: none;
+        color: var(--accent);
+        opacity: 0.62;
+        transform: translate3d(0, 12px, 0) scale(1.015);
+        transition:
+          transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.9s ease;
+      }
+      .card.is-active .card-art {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      .card-art svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .art-network {
+        right: -5vw;
+        top: 50%;
+        width: min(58vw, 840px);
+        margin-top: -21rem;
+      }
+      .art-space {
+        right: -4vw;
+        top: 50%;
+        width: min(56vw, 820px);
+        margin-top: -20rem;
+      }
+      .art-odia-glyph {
+        position: absolute;
+        right: 2vw;
+        top: 50%;
+        z-index: 0;
+        pointer-events: none;
+        font-family: var(--font-odia);
+        font-size: clamp(19rem, 36vw, 37rem);
+        line-height: 0.9;
+        color: var(--accent);
+        opacity: 0.13;
+        transform: translateY(-50%) translate3d(0, 10px, 0);
+        transition:
+          transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.9s ease;
+        user-select: none;
+      }
+      .card.is-active .art-odia-glyph {
+        opacity: 0.16;
+        transform: translateY(-50%) translate3d(0, 0, 0);
+      }
+      .art-odia-rules {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        z-index: 0;
+        width: min(44vw, 640px);
+        height: 1px;
+        background: var(--accent);
+        opacity: 0.26;
+        transform: translateY(7rem);
+        box-shadow:
+          0 6.5rem 0 color-mix(in srgb, var(--accent) 60%, transparent),
+          -4rem -6.5rem 0 color-mix(in srgb, var(--accent) 50%, transparent);
+        pointer-events: none;
+      }
+
+      .art-index {
+        position: absolute;
+        right: clamp(1.2rem, 3.4vw, 3.4rem);
+        top: 50%;
+        width: min(34vw, 420px);
+        padding-left: 1.3rem;
+        border-left: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
+        transform: translateY(-50%);
+        z-index: 0;
+        opacity: 0.72;
+        color: var(--fg);
+      }
+      .art-index .row {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .art-index .row b {
+        font-family: var(--font-display);
+        font-size: 1.65rem;
+        font-weight: 400;
+        letter-spacing: -0.03em;
+      }
+      .art-index .row span:last-child {
+        opacity: 0.62;
+      }
+      .art-index .stamp {
+        position: absolute;
+        right: 0;
+        bottom: -3.6rem;
+        display: grid;
+        place-items: center;
+        width: 4.6rem;
+        height: 4.6rem;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        font-family: var(--font-mono);
+        font-size: 0.54rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        transform: rotate(-12deg);
+        opacity: 0.62;
+      }
+
+      .art-terminal {
+        position: absolute;
+        right: clamp(1.2rem, 4vw, 4rem);
+        top: 50%;
+        z-index: 0;
+        width: min(31vw, 400px);
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--accent) 7%, transparent);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--accent);
+        transform: translateY(-50%) translate3d(0, 10px, 0);
+        transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .card.is-active .art-terminal {
+        transform: translateY(-50%) translate3d(0, 0, 0);
+      }
+      .art-terminal .bar {
+        display: flex;
+        align-items: center;
+        gap: 0.38rem;
+        height: 2.1rem;
+        padding: 0 0.85rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+        opacity: 0.7;
+      }
+      .art-terminal .bar i {
+        width: 0.36rem;
+        height: 0.36rem;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.55;
+      }
+      .art-terminal .bar span {
+        margin-left: 0.4rem;
+        font-size: 0.54rem;
+        letter-spacing: 0.08em;
+        opacity: 0.75;
+      }
+      .art-terminal .body {
+        padding: 1.1rem 1rem 1.3rem;
+        line-height: 1.95;
+      }
+      .art-terminal .body p {
+        margin: 0;
+        opacity: 0.78;
+      }
+      .art-terminal .body em {
+        font-style: normal;
+        opacity: 0.5;
+      }
+      .art-terminal .body .dim {
+        opacity: 0.48;
+      }
+      .art-terminal .body .caret {
+        display: inline-block;
+        width: 0.38rem;
+        height: 0.85rem;
+        vertical-align: -0.12rem;
+        background: currentColor;
+      }
+
+      .art-stars {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(1.5px 1.5px at 12% 22%, rgba(244, 234, 213, 0.75), transparent),
+          radial-gradient(1px 1px at 67% 13%, rgba(244, 234, 213, 0.55), transparent),
+          radial-gradient(1.6px 1.6px at 84% 74%, rgba(215, 178, 106, 0.8), transparent),
+          radial-gradient(1px 1px at 28% 81%, rgba(244, 234, 213, 0.5), transparent),
+          radial-gradient(1.2px 1.2px at 46% 34%, rgba(244, 234, 213, 0.55), transparent),
+          radial-gradient(1px 1px at 94% 38%, rgba(244, 234, 213, 0.45), transparent);
+        opacity: 0.75;
+      }
+
+      /* ---------- card content ---------- */
+      .card-inner {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(1.6rem, 4vw, 4rem);
+        width: min(1240px, 100%);
+        height: 100%;
+        margin: 0 auto;
+        padding: calc(var(--top-h) + env(safe-area-inset-top) + 1.5rem) clamp(1.35rem, 4vw, 4.4rem)
+          calc(env(safe-area-inset-bottom) + 5.8rem);
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-self: center;
+        height: min(62vh, 540px);
+        padding-left: 1.25rem;
+        border-left: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+      }
+      .field-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .field-chip i {
+        width: 0.44rem;
+        height: 0.44rem;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+      .card[data-field="odia"] .field-chip {
+        font-family: var(--font-odia);
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        text-transform: none;
+      }
+      .rail-kicker {
+        max-width: 12.5rem;
+        margin-top: 0.8rem;
+        font-size: 0.72rem;
+        line-height: 1.58;
+        opacity: 0.58;
+      }
+      .card[data-field="odia"] .rail-kicker {
+        font-family: var(--font-odia);
+        font-size: 0.76rem;
+        line-height: 1.75;
+      }
+      .rail-number {
+        font-family: var(--font-display);
+        font-size: clamp(3.3rem, 5vw, 5.4rem);
+        font-weight: 300;
+        line-height: 0.8;
+        letter-spacing: -0.07em;
+        opacity: 0.3;
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 70,
+          "WONK" 1;
+      }
+      .rail-time {
+        margin-top: 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        opacity: 0.48;
+      }
+
+      .mobile-meta {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .mobile-meta .left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        opacity: 0.78;
+      }
+      .mobile-meta .left i {
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+      .mobile-meta .right {
+        opacity: 0.45;
+      }
+      .card[data-field="odia"] .mobile-meta .left {
+        font-family: var(--font-odia);
+        font-size: 0.76rem;
+        letter-spacing: 0.02em;
+        text-transform: none;
+      }
+
+      .content {
+        width: 100%;
+        max-width: 47rem;
+        max-height: 100%;
+        overflow-y: auto;
+        padding: 0.6rem 0;
+        scrollbar-width: none;
+      }
+      .content::-webkit-scrollbar {
+        display: none;
+      }
+
+      .title {
+        max-width: 17ch;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 5.2vw, 5rem);
+        font-weight: 400;
+        line-height: 0.97;
+        letter-spacing: -0.045em;
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 50,
+          "WONK" 1;
+        text-wrap: balance;
+      }
+      .title-md {
+        font-size: clamp(2.25rem, 4.5vw, 4.25rem);
+        max-width: 18ch;
+      }
+      .title-sm {
+        font-size: clamp(2.05rem, 4vw, 3.75rem);
+        max-width: 19ch;
+      }
+      .card[data-field="odia"] .title {
+        max-width: 24ch;
+        font-family: var(--font-odia);
+        font-size: clamp(1.85rem, 3.2vw, 3rem);
+        font-weight: 500;
+        line-height: 1.35;
+        letter-spacing: 0;
+        font-variation-settings: normal;
+      }
+
+      .summary {
+        max-width: 38rem;
+        margin: 1.45rem 0 0;
+        font-size: clamp(1.04rem, 1.45vw, 1.3rem);
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: -0.012em;
+        text-wrap: pretty;
+        color: color-mix(in srgb, var(--fg) 92%, transparent);
+      }
+      .card[data-field="odia"] .summary {
+        font-family: var(--font-odia);
+        font-weight: 400;
+        line-height: 1.82;
+        letter-spacing: 0;
+      }
+
+      .detail {
+        max-width: 40rem;
+        margin: 1rem 0 0;
+        font-size: 0.97rem;
+        line-height: 1.72;
+        text-wrap: pretty;
+        color: color-mix(in srgb, var(--fg) 70%, transparent);
+      }
+      .card[data-field="odia"] .detail {
+        font-family: var(--font-odia);
+        line-height: 1.95;
+      }
+
+      .quote {
+        position: relative;
+        max-width: 41rem;
+        margin: 1.9rem 0 0;
+        padding: 0.1rem 0 0 1.35rem;
+        border-left: 2px solid var(--accent);
+      }
+      .quote-mark {
+        position: absolute;
+        left: 0.55rem;
+        top: -2.3rem;
+        font-family: var(--font-display);
+        font-size: 5.2rem;
+        line-height: 1;
+        color: var(--accent);
+        opacity: 0.16;
+        pointer-events: none;
+      }
+      .quote-label {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+        opacity: 0.48;
+      }
+      .card[data-field="odia"] .quote-label {
+        font-family: var(--font-odia);
+        font-size: 0.68rem;
+        letter-spacing: 0.02em;
+        text-transform: none;
+      }
+      .quote blockquote {
+        max-width: 37rem;
+        margin: 0.55rem 0 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.02rem, 1.25vw, 1.16rem);
+        font-style: italic;
+        font-weight: 350;
+        line-height: 1.52;
+        text-wrap: pretty;
+        color: color-mix(in srgb, var(--fg) 86%, transparent);
+      }
+      .card[data-field="odia"] .quote blockquote {
+        font-family: var(--font-odia);
+        font-size: clamp(0.98rem, 1.18vw, 1.08rem);
+        font-style: normal;
+        font-weight: 400;
+        line-height: 1.88;
+      }
+
+      .source-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1.9rem;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.48rem;
+        padding: 0.48rem 0.78rem;
+        border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--fg) 7%, transparent);
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--fg) 74%, transparent);
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .chip:hover {
+        background: color-mix(in srgb, var(--fg) 12%, transparent);
+        border-color: color-mix(in srgb, var(--fg) 30%, transparent);
+      }
+      .chip i {
+        width: 0.36rem;
+        height: 0.36rem;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .card[data-field="odia"] .chip {
+        font-family: var(--font-odia);
+        font-size: 0.7rem;
+        letter-spacing: 0.01em;
+        text-transform: none;
+      }
+      .sources-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.48rem 0.62rem;
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        opacity: 0.52;
+      }
+      .card[data-field="odia"] .sources-all {
+        font-family: var(--font-odia);
+        font-size: 0.7rem;
+        letter-spacing: 0.01em;
+        text-transform: none;
+      }
+
+      .scroll-hint {
+        position: absolute;
+        right: clamp(1.2rem, 3.6vw, 3.4rem);
+        bottom: calc(env(safe-area-inset-bottom) + 82px);
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.56rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        writing-mode: vertical-rl;
+        opacity: 0;
+        transition: opacity 0.7s 0.8s ease;
+      }
+      .card:first-child.is-active .scroll-hint {
+        opacity: 0.45;
+      }
+      .scroll-hint::after {
+        content: "";
+        width: 1px;
+        height: 2.2rem;
+        background: currentColor;
+        opacity: 0.5;
+      }
+
+      /* ---------- reveal motion ---------- */
+      .reveal {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+        transition:
+          opacity 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s),
+          transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s);
+      }
+      .card.is-active .reveal {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      /* ---------- field picker overlay ---------- */
+      .fields-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0.8rem;
+        background: rgba(7, 7, 8, 0.68);
+        backdrop-filter: blur(18px) saturate(1.1);
+        -webkit-backdrop-filter: blur(18px) saturate(1.1);
+      }
+      .fields-overlay[hidden] {
+        display: none;
+      }
+      .fields-panel {
+        width: min(1060px, 100%);
+        max-height: 90dvh;
+        overflow-y: auto;
+        padding: clamp(1.2rem, 3vw, 2.3rem);
+        border: 1px solid rgba(245, 240, 230, 0.12);
+        border-radius: 26px;
+        background: #0e0e10;
+        color: #f5f0e6;
+        box-shadow: 0 42px 110px -32px #000;
+        animation: sheet-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        scrollbar-width: none;
+      }
+      .fields-panel::-webkit-scrollbar {
+        display: none;
+      }
+      @keyframes sheet-in {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .fields-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(245, 240, 230, 0.48);
+      }
+      .fields-head h2 {
+        margin: 0.55rem 0 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+        font-weight: 400;
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+      }
+      .close-fields {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        flex: none;
+        border: 1px solid rgba(245, 240, 230, 0.16);
+        border-radius: 50%;
+        color: rgba(245, 240, 230, 0.8);
+        transition:
+          background-color 0.2s ease,
+          transform 0.2s ease;
+      }
+      .close-fields:hover {
+        background: rgba(245, 240, 230, 0.08);
+      }
+      .close-fields:active {
+        transform: scale(0.94);
+      }
+      .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+        gap: 0.85rem;
+        margin-top: 1.6rem;
+      }
+      .field-cover {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 232px;
+        padding: 1rem;
+        overflow: hidden;
+        overflow-clip-margin: border-box;
+        border-radius: 17px;
+        text-align: left;
+        background: var(--bg);
+        color: var(--fg);
+        box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.8);
+        transition:
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.28s ease;
+      }
+      .field-cover:hover {
+        transform: translateY(-5px) rotate(-0.5deg);
+        box-shadow: 0 26px 46px -22px rgba(0, 0, 0, 0.85);
+      }
+      .field-cover .cover-top {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.55rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        opacity: 0.66;
+      }
+      .field-cover .cover-top i {
+        width: 0.4rem;
+        height: 0.4rem;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .field-cover .cover-name {
+        position: relative;
+        z-index: 1;
+        margin-top: auto;
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 3.3vw, 2.65rem);
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+      }
+      .field-cover[data-cover="odia"] .cover-name {
+        font-family: var(--font-odia);
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.15;
+      }
+      .field-cover .cover-kicker {
+        position: relative;
+        z-index: 1;
+        max-width: 13rem;
+        margin-top: 0.55rem;
+        font-size: 0.68rem;
+        line-height: 1.5;
+        opacity: 0.66;
+      }
+      .field-cover[data-cover="odia"] .cover-kicker {
+        font-family: var(--font-odia);
+        line-height: 1.7;
+      }
+      .field-cover .cover-art {
+        position: absolute;
+        right: -0.12em;
+        bottom: -0.2em;
+        font-family: var(--font-display);
+        font-size: 8.5rem;
+        font-weight: 300;
+        line-height: 0.8;
+        letter-spacing: -0.08em;
+        color: var(--accent);
+        opacity: 0.16;
+        pointer-events: none;
+        user-select: none;
+      }
+      .field-cover[data-cover="odia"] .cover-art {
+        font-family: var(--font-odia);
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+      .field-cover .cover-rule {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 38%;
+        height: 1px;
+        background: currentColor;
+        opacity: 0.14;
+        pointer-events: none;
+      }
+      .fields-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(245, 240, 230, 0.1);
+        font-family: var(--font-mono);
+        font-size: 0.56rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: rgba(245, 240, 230, 0.4);
+      }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 900px) {
+        .topbar .preview-tag {
+          display: none;
+        }
+        .card-inner {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+          width: min(680px, 100%);
+          padding: calc(env(safe-area-inset-top) + 4.5rem) 1.35rem
+            calc(env(safe-area-inset-bottom) + 6.2rem);
+        }
+        .rail {
+          display: none;
+        }
+        .mobile-meta {
+          display: flex;
+        }
+        .content {
+          max-height: calc(100dvh - 10.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+          padding: 0.25rem 0 0.75rem;
+        }
+        .card-art,
+        .art-odia-glyph,
+        .art-odia-rules,
+        .art-index,
+        .art-terminal {
+          opacity: 0.45;
+        }
+        .card-art {
+          right: -32vw;
+          top: 4vh;
+          width: 112vw;
+          margin-top: 0;
+          transform: none;
+        }
+        .art-odia-glyph {
+          right: -8vw;
+          top: 12vh;
+          font-size: 20rem;
+          transform: none;
+        }
+        .card.is-active .art-odia-glyph {
+          transform: none;
+        }
+        .art-odia-rules {
+          display: none;
+        }
+        .art-index {
+          right: -22vw;
+          top: 10vh;
+          width: 80vw;
+          transform: none;
+          opacity: 0.34;
+        }
+        .art-terminal {
+          right: -10vw;
+          top: 12vh;
+          width: 80vw;
+          transform: none;
+          opacity: 0.36;
+        }
+        .ghost-ordinal {
+          right: -0.12em;
+          bottom: -0.17em;
+          font-size: clamp(15rem, 66vw, 25rem);
+        }
+        .title {
+          max-width: 15ch;
+          font-size: clamp(2.1rem, 10.8vw, 3.5rem);
+        }
+        .title-md {
+          font-size: clamp(1.95rem, 9.7vw, 3.15rem);
+        }
+        .title-sm {
+          font-size: clamp(1.8rem, 8.6vw, 2.9rem);
+        }
+        .card[data-field="odia"] .title {
+          font-size: clamp(1.62rem, 7.2vw, 2.35rem);
+          line-height: 1.38;
+        }
+        .summary {
+          margin-top: 1.2rem;
+          font-size: clamp(0.98rem, 4vw, 1.12rem);
+        }
+        .detail {
+          font-size: 0.9rem;
+          line-height: 1.68;
+        }
+        .quote {
+          margin-top: 1.55rem;
+        }
+        .source-row {
+          margin-top: 1.4rem;
+        }
+        .scroll-hint {
+          display: none;
+        }
+        .controls {
+          bottom: calc(env(safe-area-inset-bottom) + 12px);
+        }
+        .ctrl {
+          width: 40px;
+          height: 40px;
+        }
+        .fields-overlay {
+          padding: 0.6rem;
+        }
+        .fields-panel {
+          max-height: 86dvh;
+          border-radius: 22px;
+        }
+        .fields-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.65rem;
+        }
+        .field-cover {
+          min-height: 192px;
+          padding: 0.85rem;
+          border-radius: 15px;
+        }
+        .field-cover .cover-name {
+          font-size: clamp(1.65rem, 6.5vw, 2.2rem);
+        }
+        .field-cover .cover-kicker {
+          font-size: 0.62rem;
+        }
+        .field-cover .cover-art {
+          font-size: 6.5rem;
+        }
+        .fields-foot span:last-child {
+          display: none;
+        }
+        .top-meta .rule {
+          width: 1rem;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .content {
+          max-height: calc(100dvh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        }
+        .title {
+          font-size: clamp(1.9rem, 10vw, 2.5rem);
+        }
+        .fields-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+
+    <header class="topbar">
+      <span class="wordmark">SCROLL</span>
+      <div class="top-meta">
+        <span class="preview-tag">Design preview</span>
+        <span class="rule" aria-hidden="true"></span>
+        <span id="topField">AI</span>
+        <span id="topCount">01 / 05</span>
+      </div>
+    </header>
+
+    <main class="deck" id="deck">
+      <!-- 01 · AI -->
+      <article class="card is-active" data-field="ai" data-fg="#061417" data-bg="#8be9fd" data-accent="#0a6c7d" id="card-ai">
+        <div class="card-bg" aria-hidden="true"></div>
+        <svg class="card-art art-network" viewBox="0 0 760 760" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-opacity=".32" stroke-width="1">
+            <path d="M92 214 242 104l150 128 232-86 98 218-196 142-236 34-98-186Z" />
+            <path d="M92 214l150 146 150-128 232 224M242 360v236l186-266M392 232l-176 36M542 360l110 128M306 494l266-102" />
+            <path d="M442 176 542 360l-62 184-174 54-98-28" />
+          </g>
+          <g fill="currentColor">
+            <circle cx="92" cy="214" r="35" />
+            <circle cx="242" cy="104" r="11" />
+            <circle cx="392" cy="232" r="24" />
+            <circle cx="542" cy="360" r="15" />
+            <circle cx="634" cy="232" r="7" />
+            <circle cx="306" cy="494" r="9" />
+            <circle cx="242" cy="596" r="16" />
+            <circle cx="442" cy="176" r="8" />
+            <circle cx="652" cy="488" r="12" />
+          </g>
+          <circle cx="92" cy="214" r="76" stroke="currentColor" stroke-opacity=".28" />
+          <circle cx="392" cy="232" r="52" stroke="currentColor" stroke-opacity=".22" />
+        </svg>
+        <div class="art-stars" aria-hidden="true"></div>
+        <div class="ghost-ordinal" aria-hidden="true">01</div>
+
+        <div class="card-inner">
+          <aside class="rail reveal" style="--d: 0.04s">
+            <div>
+              <div class="field-chip"><i></i>AI</div>
+              <p class="rail-kicker">Machines, minds, and the space between</p>
+            </div>
+            <div>
+              <div class="rail-number">01</div>
+              <div class="rail-time">2 min read · 3 sources</div>
+            </div>
+          </aside>
+
+          <div class="content">
+            <div class="mobile-meta reveal">
+              <span class="left"><i></i>AI</span>
+              <span class="right">01 / 05</span>
+            </div>
+            <h1 class="title reveal" style="--d: 0.08s">Before neural nets, AI reasoned with readable symbols</h1>
+            <p class="summary reveal" style="--d: 0.16s">
+              Early AI treated thinking as manipulating human-readable symbols through logic and search, an approach that shaped decades of research before deep learning took over.
+            </p>
+            <p class="detail reveal" style="--d: 0.22s">
+              Symbolic AI built systems from logic programming, production rules, semantic nets and frames, powering knowledge-based systems, automated theorem provers and the semantic web. Newell and Simon argued in their 1976 Turing-era paper that intelligence itself could be understood as symbols and search. Its legacy lives on in ideas about agents, planning, and the limits of formal reasoning.
+            </p>
+            <figure class="quote reveal" style="--d: 0.3s">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p class="quote-label">In real life</p>
+              <blockquote>
+                A 1980s expert system advising doctors on infections was symbolic AI: explicit rules a human could read and audit.
+              </blockquote>
+            </figure>
+            <div class="source-row reveal" style="--d: 0.38s">
+              <span class="chip"><i></i>Wikipedia</span>
+              <span class="chip"><i></i>dl.acm.org</span>
+              <span class="chip"><i></i>plato.stanford.edu</span>
+              <span class="sources-all">3 sources ↗</span>
+            </div>
+          </div>
+        </div>
+        <div class="scroll-hint" aria-hidden="true">Scroll</div>
+        <div class="grain" aria-hidden="true"></div>
+      </article>
+
+      <!-- 02 · Space -->
+      <article class="card" data-field="space" data-fg="#f4ead5" data-bg="#111322" data-accent="#d7b26a" id="card-space">
+        <div class="card-bg" aria-hidden="true"></div>
+        <div class="art-stars" aria-hidden="true"></div>
+        <svg class="card-art art-space" viewBox="0 0 760 760" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-opacity=".3" stroke-width="1">
+            <circle cx="410" cy="380" r="330" />
+            <circle cx="410" cy="380" r="238" />
+            <circle cx="410" cy="380" r="152" />
+            <ellipse cx="410" cy="380" rx="336" ry="112" transform="rotate(-28 410 380)" />
+            <ellipse cx="410" cy="380" rx="336" ry="112" transform="rotate(42 410 380)" />
+            <path d="M80 512 210 412l74 24 84-150 156 54 148-112" stroke-dasharray="2 8" />
+          </g>
+          <circle cx="410" cy="380" r="96" fill="currentColor" fill-opacity=".2" />
+          <circle cx="410" cy="380" r="62" fill="currentColor" />
+          <circle cx="80" cy="512" r="5" fill="currentColor" />
+          <circle cx="210" cy="412" r="4" fill="currentColor" />
+          <circle cx="284" cy="436" r="6" fill="currentColor" />
+          <circle cx="368" cy="286" r="4" fill="currentColor" />
+          <circle cx="524" cy="340" r="5" fill="currentColor" />
+          <circle cx="672" cy="228" r="3" fill="currentColor" />
+          <circle cx="596" cy="420" r="7" fill="currentColor" />
+          <path d="M410 380 550 190l124 66" stroke="currentColor" stroke-opacity=".45" />
+        </svg>
+        <div class="ghost-ordinal" aria-hidden="true">02</div>
+
+        <div class="card-inner">
+          <aside class="rail reveal" style="--d: 0.04s">
+            <div>
+              <div class="field-chip"><i></i>Space</div>
+              <p class="rail-kicker">Far away, very close</p>
+            </div>
+            <div>
+              <div class="rail-number">02</div>
+              <div class="rail-time">2 min read · 3 sources</div>
+            </div>
+          </aside>
+
+          <div class="content">
+            <div class="mobile-meta reveal">
+              <span class="left"><i></i>Space</span>
+              <span class="right">02 / 05</span>
+            </div>
+            <h1 class="title title-md reveal" style="--d: 0.08s">
+              ʻOumuamua Left Before Anyone Could Decide What It Was
+            </h1>
+            <p class="summary reveal" style="--d: 0.16s">
+              The first confirmed interstellar visitor was found 40 days after its closest approach to the Sun, already heading away from us.
+            </p>
+            <p class="detail reveal" style="--d: 0.22s">
+              Robert Weryk spotted 1I/2017 U1 on 19 October 2017 using the Pan-STARRS telescope in Hawaii, roughly 33 million kilometres from Earth and outbound. Because it was never caught up close, its odd non-gravitational acceleration stayed unexplained, fueling both scientific debate and Avi Loeb's provocative alien-technology hypothesis.
+            </p>
+            <figure class="quote reveal" style="--d: 0.3s">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p class="quote-label">In real life</p>
+              <blockquote>
+                Loeb's speculation found its biggest audiences not in journals but on podcasts like The Joe Rogan Experience and The Lex Fridman Show.
+              </blockquote>
+            </figure>
+            <div class="source-row reveal" style="--d: 0.38s">
+              <span class="chip"><i></i>Wikipedia</span>
+              <span class="chip"><i></i>NASA</span>
+              <span class="chip"><i></i>American Religion</span>
+              <span class="sources-all">3 sources ↗</span>
+            </div>
+          </div>
+        </div>
+        <div class="grain" aria-hidden="true"></div>
+      </article>
+
+      <!-- 03 · Odia -->
+      <article class="card" data-field="odia" data-fg="#241408" data-bg="#f1e3c8" data-accent="#b23a1f" id="card-odia">
+        <div class="card-bg" aria-hidden="true"></div>
+        <span class="art-odia-glyph" aria-hidden="true">ଓ</span>
+        <span class="art-odia-rules" aria-hidden="true"></span>
+        <div class="ghost-ordinal" aria-hidden="true">03</div>
+
+        <div class="card-inner">
+          <aside class="rail reveal" style="--d: 0.04s">
+            <div>
+              <div class="field-chip"><i></i>ଓଡ଼ିଆ</div>
+              <p class="rail-kicker">କବିତା · ଗଳ୍ପ · ସମ୍ବାଦ</p>
+            </div>
+            <div>
+              <div class="rail-number">03</div>
+              <div class="rail-time">2 min read · 2 sources</div>
+            </div>
+          </aside>
+
+          <div class="content">
+            <div class="mobile-meta reveal">
+              <span class="left"><i></i>ଓଡ଼ିଆ</span>
+              <span class="right">03 / 05</span>
+            </div>
+            <h1 class="title reveal" style="--d: 0.08s">
+              ଇତିହାସ ରଚିଲେ ମଥିଶା ପାଥିରାନା, ଆଇପିଏଲରେ ହେଲେ ସବୁଠୁ ମହଙ୍ଗା ଖେଳାଳି, ଜାଣନ୍ତୁ କେତେ କୋଟିରେ ହେଲେ ବିକ୍ରି
+            </h1>
+            <p class="summary reveal" style="--d: 0.16s">
+              ଗୋଆର ନିଲାମ ଘରେ ମୁମ୍ବାଇ ଓ ପଞ୍ଜାବ ମଧ୍ୟରେ ଦୀର୍ଘ ବିଡ୍ ଲଢ଼େଇ ଚାଲିଥିଲା; ଶେଷରେ ୨୮ କୋଟି ଟଙ୍କାରେ ଶ୍ରୀଲଙ୍କାର ଏହି ଦ୍ରୁତ ବୋଲର ନୂଆ ରେକର୍ଡ ଗଡ଼ାଇଲେ।
+            </p>
+            <p class="detail reveal" style="--d: 0.22s">
+              ଆଇପିଏଲ ୨୦୨୭ ମିନି ନିଲାମରେ ମାଥିଶା ପଥିରାନାଙ୍କୁ ମୁମ୍ବାଇ ଇଣ୍ଡିଆନ୍ସ ୨୮ କୋଟି ଟଙ୍କାରେ କିଣିଛି, ଯାହା ନିଲାମ ଇତିହାସର ସର୍ବାଧିକ ବିଡ୍। କିନ୍ତୁ ବିଦେଶୀ ଖେଳାଳିଙ୍କ ଫି’ ଉପରେ ଭାରତୀୟ କ୍ରିକେଟ୍ ନିୟନ୍ତ୍ରଣ ବୋର୍ଡର ସୀମା ଯୋଗୁ ସେ ସର୍ବାଧିକ ୧୮ କୋଟି ପାଇବେ; ବଳକା ଦଶ କୋଟି ଖେଳାଳି କଲ୍ୟାଣ ପାଇଁ ଯିବ।
+            </p>
+            <figure class="quote reveal" style="--d: 0.3s">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p class="quote-label">ଓଡ଼ିଆ ପାଠ</p>
+              <blockquote>ଆଜି ଅନୁଷ୍ଠିତ ନିଲାମରେ ତାଙ୍କୁ ୨୮ କୋଟି ଟଙ୍କାରେ କିଣିଛି ମୁମ୍ବାଇ ଇଣ୍ଡିଆନ୍ସ।</blockquote>
+            </figure>
+            <div class="source-row reveal" style="--d: 0.38s">
+              <span class="chip"><i></i>ଓଡ଼ିଶା ଭାସ୍କର</span>
+              <span class="chip"><i></i>ଓଡ଼ିଶା ଭାସ୍କର ମୁଖ୍ୟପୃଷ୍ଠା</span>
+            </div>
+          </div>
+        </div>
+        <div class="grain" aria-hidden="true"></div>
+      </article>
+
+      <!-- 04 · History -->
+      <article class="card" data-field="history" data-fg="#fff4e8" data-bg="#d24b2a" data-accent="#ffd2b8" id="card-history">
+        <div class="card-bg" aria-hidden="true"></div>
+        <div class="art-index" aria-hidden="true">
+          <div class="row"><b>1901</b><span>Antikythera / Aegean</span></div>
+          <div class="row"><b>2nd c. BC</b><span>Bronze / 30 gears</span></div>
+          <div class="row"><b>776 BC</b><span>Olympiad / 4 years</span></div>
+          <div class="stamp">filed</div>
+        </div>
+        <div class="ghost-ordinal" aria-hidden="true">04</div>
+
+        <div class="card-inner">
+          <aside class="rail reveal" style="--d: 0.04s">
+            <div>
+              <div class="field-chip"><i></i>History</div>
+              <p class="rail-kicker">The past, still in the room</p>
+            </div>
+            <div>
+              <div class="rail-number">04</div>
+              <div class="rail-time">2 min read · 2 sources</div>
+            </div>
+          </aside>
+
+          <div class="content">
+            <div class="mobile-meta reveal">
+              <span class="left"><i></i>History</span>
+              <span class="right">04 / 05</span>
+            </div>
+            <h1 class="title title-md reveal" style="--d: 0.08s">
+              Greeks Built an Analogue Computer Two Millennia Before Silicon
+            </h1>
+            <p class="summary reveal" style="--d: 0.16s">
+              A hand-cranked bronze device from the 2nd century BC predicted eclipses decades ahead and even counted down the four-year cycle of ancient athletic games.
+            </p>
+            <p class="detail reveal" style="--d: 0.22s">
+              Divers and sponge hunters pulled the Antikythera mechanism from a Mediterranean shipwreck in 1901, and researchers have spent over a century decoding its corroded gears. The device calculated positions of the sun, moon, and planets, and its dials tracked cycles like the olympiad. Nothing as mechanically sophisticated appears again for well over a thousand years.
+            </p>
+            <figure class="quote reveal" style="--d: 0.3s">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p class="quote-label">In real life</p>
+              <blockquote>
+                If you held its crank on the right year, a pointer would tell you when the next Olympic-style games were due.
+              </blockquote>
+            </figure>
+            <div class="source-row reveal" style="--d: 0.38s">
+              <span class="chip"><i></i>Wikipedia</span>
+              <span class="chip"><i></i>WorldCat</span>
+              <span class="sources-all">2 sources ↗</span>
+            </div>
+          </div>
+        </div>
+        <div class="grain" aria-hidden="true"></div>
+      </article>
+
+      <!-- 05 · Developer -->
+      <article class="card" data-field="developer" data-fg="#e7ecff" data-bg="#141a2e" data-accent="#93a6ff" id="card-developer">
+        <div class="card-bg" aria-hidden="true"></div>
+        <div class="art-terminal" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i><span>scroll://developer</span></div>
+          <div class="body">
+            <p><em>$</em> scroll --today</p>
+            <p class="dim">resolving sources…</p>
+            <p>tools ⇢ craft ⇢ us</p>
+            <p><span class="caret"></span> <span class="dim">ready</span></p>
+          </div>
+        </div>
+        <div class="ghost-ordinal" aria-hidden="true">05</div>
+
+        <div class="card-inner">
+          <aside class="rail reveal" style="--d: 0.04s">
+            <div>
+              <div class="field-chip"><i></i>Developer</div>
+              <p class="rail-kicker">Build, ship, learn</p>
+            </div>
+            <div>
+              <div class="rail-number">05</div>
+              <div class="rail-time">2 min read · 2 sources</div>
+            </div>
+          </aside>
+
+          <div class="content">
+            <div class="mobile-meta reveal">
+              <span class="left"><i></i>Developer</span>
+              <span class="right">05 / 05</span>
+            </div>
+            <h1 class="title title-sm reveal" style="--d: 0.08s">
+              Datasette 1.0a49 adds column extraction and quieter permission debugging
+            </h1>
+            <p class="summary reveal" style="--d: 0.16s">
+              Datasette's alpha release adds column extraction into foreign-keyed tables, an API explorer, and a permission-debug view filtered to checks that gated real actions.
+            </p>
+            <p class="detail reveal" style="--d: 0.22s">
+              Column extraction lets you select columns in a table and pull them out to a new table linked by foreign key. Permission debugging was noisy because a page runs dozens of checks just to decide on an edit button; Datasette now marks checks as used when they gate a real action like updating or deleting a row, and plugins can hook into that list via request permission checks().
+            </p>
+            <figure class="quote reveal" style="--d: 0.3s">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p class="quote-label">In real life</p>
+              <blockquote>
+                When auditing a Datasette deployment's access policy, use the used-checks view to see only the checks that actually gated row edits or deletes instead of wading through page-render noise.
+              </blockquote>
+            </figure>
+            <div class="source-row reveal" style="--d: 0.38s">
+              <span class="chip"><i></i>Simon Willison</span>
+              <span class="chip"><i></i>Simon Willison blog</span>
+            </div>
+          </div>
+        </div>
+        <div class="grain" aria-hidden="true"></div>
+      </article>
+    </main>
+
+    <div class="controls" role="toolbar" aria-label="Card controls">
+      <button class="ctrl" id="openFields" aria-label="Open fields" title="Fields">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.2" />
+          <rect x="14" y="3" width="7" height="7" rx="1.2" />
+          <rect x="3" y="14" width="7" height="7" rx="1.2" />
+          <rect x="14" y="14" width="7" height="7" rx="1.2" />
+        </svg>
+      </button>
+      <button class="ctrl" id="bookmarkBtn" aria-label="Save card" aria-pressed="false" title="Save">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z" />
+        </svg>
+      </button>
+      <button class="ctrl" id="libraryBtn" aria-label="Library" title="Library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4.5h11.5a1.5 1.5 0 0 1 0 3H5z" />
+          <path d="M5 7.5v11.2a.8.8 0 0 0 1.25.66L9 17.7l2.75 1.66a.8.8 0 0 0 1.25-.66V7.5" />
+          <path d="M19 7.5v11.2a.8.8 0 0 1-1.25.66" />
+        </svg>
+      </button>
+      <button class="ctrl" id="shareBtn" aria-label="Share" title="Share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5.5" r="2.4" />
+          <circle cx="6" cy="12" r="2.4" />
+          <circle cx="18" cy="18.5" r="2.4" />
+          <path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2" />
+        </svg>
+      </button>
+      <span class="ctrl-sep" aria-hidden="true"></span>
+      <button class="ctrl" id="fullBtn" aria-label="Full screen" title="Full screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 4.5h-4v4M15.5 4.5h4v4M8.5 19.5h-4v-4M15.5 19.5h4v-4" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="fields-overlay" id="fieldsOverlay" hidden>
+      <section class="fields-panel" role="dialog" aria-modal="true" aria-labelledby="fieldsTitle">
+        <div class="fields-head">
+          <div>
+            <div class="eyebrow">Fields</div>
+            <h2 id="fieldsTitle">Choose your next read</h2>
+          </div>
+          <button class="close-fields" id="closeFields" aria-label="Close fields">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="fields-grid">
+          <button class="field-cover" data-cover="ai" data-goto="ai" style="--bg: #8be9fd; --fg: #061417; --accent: #0a6c7d">
+            <span class="cover-top"><span>01 / 05</span><i></i></span>
+            <span class="cover-rule"></span>
+            <span class="cover-art" aria-hidden="true">01</span>
+            <span class="cover-name">AI</span>
+            <span class="cover-kicker">Machines, minds, and the space between</span>
+          </button>
+          <button class="field-cover" data-cover="space" data-goto="space" style="--bg: #111322; --fg: #f4ead5; --accent: #d7b26a">
+            <span class="cover-top"><span>02 / 05</span><i></i></span>
+            <span class="cover-rule"></span>
+            <span class="cover-art" aria-hidden="true">02</span>
+            <span class="cover-name">Space</span>
+            <span class="cover-kicker">Far away, very close</span>
+          </button>
+          <button class="field-cover" data-cover="odia" data-goto="odia" style="--bg: #f1e3c8; --fg: #241408; --accent: #b23a1f">
+            <span class="cover-top"><span>03 / 05</span><i></i></span>
+            <span class="cover-rule"></span>
+            <span class="cover-art" aria-hidden="true">ଓ</span>
+            <span class="cover-name">ଓଡ଼ିଆ</span>
+            <span class="cover-kicker">କବିତା · ଗଳ୍ପ · ସମ୍ବାଦ</span>
+          </button>
+          <button class="field-cover" data-cover="history" data-goto="history" style="--bg: #d24b2a; --fg: #fff4e8; --accent: #ffd2b8">
+            <span class="cover-top"><span>04 / 05</span><i></i></span>
+            <span class="cover-rule"></span>
+            <span class="cover-art" aria-hidden="true">04</span>
+            <span class="cover-name">History</span>
+            <span class="cover-kicker">The past, still in the room</span>
+          </button>
+          <button class="field-cover" data-cover="developer" data-goto="developer" style="--bg: #141a2e; --fg: #e7ecff; --accent: #93a6ff">
+            <span class="cover-top"><span>05 / 05</span><i></i></span>
+            <span class="cover-rule"></span>
+            <span class="cover-art" aria-hidden="true">&gt;_</span>
+            <span class="cover-name">Developer</span>
+            <span class="cover-kicker">Build, ship, learn</span>
+          </button>
+        </div>
+
+        <div class="fields-foot">
+          <span>Static preview · real card content</span>
+          <span>Tap a field to jump</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (() => {
+        const deck = document.getElementById("deck");
+        const cards = [...document.querySelectorAll(".card")];
+        const root = document.documentElement;
+        const topField = document.getElementById("topField");
+        const topCount = document.getElementById("topCount");
+        const progressFill = document.getElementById("progressFill");
+        const toast = document.getElementById("toast");
+        const bookmarkBtn = document.getElementById("bookmarkBtn");
+        const fieldsOverlay = document.getElementById("fieldsOverlay");
+        const openFields = document.getElementById("openFields");
+        const closeFields = document.getElementById("closeFields");
+        let active = 0;
+        let toastTimer = 0;
+
+        const showToast = (text) => {
+          toast.textContent = text;
+          toast.classList.add("show");
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1700);
+        };
+
+        const setActive = (index) => {
+          active = index;
+          cards.forEach((card, i) => card.classList.toggle("is-active", i === index));
+          const card = cards[index];
+          root.style.setProperty("--ui-bg", card.dataset.bg);
+          root.style.setProperty("--ui-fg", card.dataset.fg);
+          root.style.setProperty("--ui-accent", card.dataset.accent);
+          const field = card.dataset.field;
+          const label = field === "odia" ? "ଓଡ଼ିଆ" : card.querySelector(".field-chip")?.textContent?.trim() || field;
+          topField.textContent = label;
+          topField.className = field === "odia" ? "field-odia" : "";
+          topCount.textContent = `${String(index + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+          progressFill.style.width = `${((index + 1) / cards.length) * 100}%`;
+          bookmarkBtn.setAttribute("aria-pressed", "false");
+          bookmarkBtn.setAttribute("aria-label", "Save card");
+          bookmarkBtn.title = "Save";
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+                const index = cards.indexOf(entry.target);
+                if (index !== -1 && index !== active) setActive(index);
+              }
+            }
+          },
+          { root: deck, threshold: [0.55, 0.75] },
+        );
+        cards.forEach((card) => observer.observe(card));
+        setActive(0);
+
+        bookmarkBtn.addEventListener("click", () => {
+          const saved = bookmarkBtn.getAttribute("aria-pressed") === "true";
+          bookmarkBtn.setAttribute("aria-pressed", String(!saved));
+          bookmarkBtn.setAttribute("aria-label", !saved ? "Remove bookmark" : "Save card");
+          bookmarkBtn.title = !saved ? "Saved" : "Save";
+          bookmarkBtn.querySelector("svg").setAttribute("fill", !saved ? "currentColor" : "none");
+          showToast(!saved ? "Saved to library" : "Removed from library");
+        });
+
+        document.getElementById("shareBtn").addEventListener("click", () => {
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(window.location.href).catch(() => {});
+          }
+          showToast("Link copied");
+        });
+
+        document.getElementById("libraryBtn").addEventListener("click", () => {
+          showToast("Saved cards live here");
+        });
+
+        const fullBtn = document.getElementById("fullBtn");
+        fullBtn.addEventListener("click", async () => {
+          try {
+            if (document.fullscreenElement) {
+              await document.exitFullscreen();
+              showToast("Full screen off");
+            } else if (document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+            } else {
+              showToast("Full screen is not available in this browser");
+            }
+          } catch {
+            showToast("Full screen is not available in this browser");
+          }
+        });
+
+        const openSheet = () => {
+          fieldsOverlay.hidden = false;
+          closeFields.focus();
+        };
+        const closeSheet = () => {
+          fieldsOverlay.hidden = true;
+          openFields.focus();
+        };
+        openFields.addEventListener("click", openSheet);
+        closeFields.addEventListener("click", closeSheet);
+        fieldsOverlay.addEventListener("click", (event) => {
+          if (event.target === fieldsOverlay) closeSheet();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !fieldsOverlay.hidden) closeSheet();
+        });
+
+        fieldsOverlay.querySelectorAll("[data-goto]").forEach((cover) => {
+          cover.addEventListener("click", () => {
+            const target = document.getElementById(`card-${cover.dataset.goto}`);
+            fieldsOverlay.hidden = true;
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

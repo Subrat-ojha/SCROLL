@@ -21,11 +21,12 @@ import {
   RotateCw,
   Share2,
   Sparkles,
-  X,
 } from "lucide-react";
-import CategoryStack from "@/components/ui/category-stack";
+import { preloadAsciiEngine } from "@/components/feed/ascii-art-field";
 import { FactScreen } from "@/components/feed/fact-screen";
+import { FieldPicker } from "@/components/ui/field-picker";
 import { SourcesSheet } from "@/components/sources-sheet";
+import { withBasePath } from "@/lib/base-path";
 import { apiGet, apiPost } from "@/lib/client-api";
 import { CATEGORY_BY_SLUG, type Category } from "@/lib/categories";
 import { shareFact } from "@/lib/share";
@@ -44,6 +45,7 @@ type Palette = { background: string; foreground: string; accent: string };
 
 function LoadingScreen({ category }: { category?: Category }) {
   const palette = category ?? DARK;
+  const odia = category?.slug === "odia";
   return (
     <section
       className="app-screen flex flex-col items-center justify-center"
@@ -58,8 +60,14 @@ function LoadingScreen({ category }: { category?: Category }) {
       >
         <span className="loader-line block h-full w-full bg-current" />
       </span>
-      <span className="mt-5 font-mono text-[9px] uppercase tracking-[0.18em] opacity-40">
-        opening the stack
+      <span
+        className={`mt-5 text-[9px] opacity-40 ${
+          odia
+            ? "font-odia tracking-[0.04em]"
+            : "font-mono uppercase tracking-[0.18em]"
+        }`}
+      >
+        {odia ? "ଷ୍ଟାକ୍ ଖୋଲୁଛି" : "opening the stack"}
       </span>
     </section>
   );
@@ -144,6 +152,8 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 1800);
   }, []);
+
+  const odiaChrome = () => categoryRef.current === "odia";
 
   const flushReads = useCallback(() => {
     if (readTimerRef.current) {
@@ -239,6 +249,10 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
     },
     [mergeSaved],
   );
+
+  useEffect(() => {
+    if (category === "ascii-art") preloadAsciiEngine();
+  }, [category]);
 
   useEffect(() => {
     cursorRef.current = null;
@@ -356,7 +370,7 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
     window.history.replaceState(
       null,
       "",
-      slug ? `/feed?category=${slug}` : "/feed",
+      withBasePath(slug ? `/feed?category=${slug}` : "/feed"),
     );
   }, []);
 
@@ -369,6 +383,7 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
   const palette: Palette = activeCategory ?? DARK;
   const activeSaved = activeFact ? savedIds.has(activeFact.id) : false;
   const filteredCategory = category ? CATEGORY_BY_SLUG.get(category) : undefined;
+  const odiaUI = filteredCategory?.slug === "odia";
   const endPalette: Palette = filteredCategory ?? DARK;
 
   const progress =
@@ -399,7 +414,15 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
           factId: fact.id,
           bookmarked: !wasSaved,
         });
-        showToast(wasSaved ? "Removed from library" : "Saved to library");
+        showToast(
+          odiaChrome()
+            ? wasSaved
+              ? "ପାଠାଗାରରୁ ହଟାଗଲା"
+              : "ପାଠାଗାରରେ ସଞ୍ଚିତ ହେଲା"
+            : wasSaved
+              ? "Removed from library"
+              : "Saved to library",
+        );
       } catch {
         setSavedIds((current) => {
           const next = new Set(current);
@@ -407,7 +430,11 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
           else next.delete(fact.id);
           return next;
         });
-        showToast("Could not update the library");
+        showToast(
+          odiaChrome()
+            ? "ପାଠାଗାର ଅପଡେଟ୍ ହେଲା ନାହିଁ"
+            : "Could not update the library",
+        );
       }
     },
     [showToast],
@@ -417,7 +444,9 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
     async (fact?: Fact) => {
       if (!fact) return;
       const result = await shareFact(fact);
-      if (result === "copied") showToast("Link copied");
+      if (result === "copied") {
+        showToast(odiaChrome() ? "ଲିଙ୍କ୍ କପି ହେଲା" : "Link copied");
+      }
     },
     [showToast],
   );
@@ -434,7 +463,11 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
       const known = new Set(factsRef.current.map((fact) => fact.id));
       const fresh = result.facts.filter((fact) => !known.has(fact.id));
       if (!fresh.length) {
-        setGenerateError("No new cards came back. Try another field.");
+        setGenerateError(
+          odiaChrome()
+            ? "ନୂଆ କାର୍ଡ ଆସିଲା ନାହିଁ। ଅନ୍ୟ ଫିଲ୍ଡ ଚେଷ୍ଟା କରନ୍ତୁ।"
+            : "No new cards came back. Try another field.",
+        );
         return;
       }
       setFacts((current) => [...current, ...fresh]);
@@ -443,12 +476,18 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
         (initialRemainingRef.current ?? 0) + fresh.length;
       hasMoreRef.current = false;
       setHasMore(false);
-      showToast(`${fresh.length} new cards added`);
+      showToast(
+        odiaChrome()
+          ? `${fresh.length}ଟି ନୂଆ କାର୍ଡ ଯୋଡ଼ାଗଲା`
+          : `${fresh.length} new cards added`,
+      );
     } catch (generationError) {
       setGenerateError(
         generationError instanceof Error
           ? generationError.message
-          : "The researcher is busy. Try again.",
+          : odiaChrome()
+            ? "ଖୋଜକ ବ୍ୟସ୍ତ ଅଛନ୍ତି। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+            : "The researcher is busy. Try again.",
       );
     } finally {
       setGenerating(false);
@@ -471,12 +510,20 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
         return;
       }
       if (typeof document.documentElement.requestFullscreen !== "function") {
-        showToast("On iPhone, use Share → Add to Home Screen for full screen");
+        showToast(
+          odiaChrome()
+            ? "ଆଇଫୋନରେ ସେୟାର → ହୋମ୍ ସ୍କ୍ରିନରେ ଯୋଡ଼ନ୍ତୁ"
+            : "On iPhone, use Share → Add to Home Screen for full screen",
+        );
         return;
       }
       await document.documentElement.requestFullscreen({ navigationUI: "hide" });
     } catch {
-      showToast("Full screen is not available in this browser");
+      showToast(
+        odiaChrome()
+          ? "ଏହି ବ୍ରାଉଜରରେ ଫୁଲ୍ ସ୍କ୍ରିନ୍ ଉପଲବ୍ଧ ନାହିଁ"
+          : "Full screen is not available in this browser",
+      );
     }
   };
 
@@ -507,21 +554,37 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
             className="app-screen flex flex-col items-center justify-center px-8 text-center"
             style={{ background: endPalette.background, color: endPalette.foreground }}
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] opacity-50">
-              a small snag
+            <span
+              className={`text-[10px] opacity-50 ${
+                odiaUI
+                  ? "font-odia tracking-[0.04em]"
+                  : "font-mono uppercase tracking-[0.22em]"
+              }`}
+            >
+              {odiaUI ? "ଟିକେ ଅସୁବିଧା" : "a small snag"}
             </span>
-            <h1 className="mt-4 font-display text-4xl tracking-[-0.03em]">
-              The stack is stuck.
+            <h1
+              className={`mt-4 text-4xl tracking-[-0.03em] ${
+                odiaUI ? "font-odia leading-[1.3]" : "font-display"
+              }`}
+            >
+              {odiaUI ? "ଷ୍ଟାକ୍ ଅଟକି ଯାଇଛି।" : "The stack is stuck."}
             </h1>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-65">
+            <p
+              className={`mt-3 max-w-sm text-sm leading-relaxed opacity-65 ${
+                odiaUI ? "font-odia leading-[1.7]" : ""
+              }`}
+            >
               {error}
             </p>
             <button
               type="button"
               onClick={retryInitial}
-              className="mt-7 flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 text-sm"
+              className={`mt-7 flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 text-sm ${
+                odiaUI ? "font-odia" : ""
+              }`}
             >
-              <RotateCw size={15} /> Try again
+              <RotateCw size={15} /> {odiaUI ? "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ" : "Try again"}
             </button>
           </section>
         ) : facts.length === 0 ? (
@@ -529,15 +592,32 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
             className="app-screen flex flex-col items-center justify-center px-8 text-center"
             style={{ background: endPalette.background, color: endPalette.foreground }}
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] opacity-50">
-              drawer empty
+            <span
+              className={`text-[10px] opacity-50 ${
+                odiaUI
+                  ? "font-odia tracking-[0.04em]"
+                  : "font-mono uppercase tracking-[0.22em]"
+              }`}
+            >
+              {odiaUI ? "ଡ୍ରୟର ଖାଲି" : "drawer empty"}
             </span>
-            <h1 className="mt-4 max-w-md font-display text-[2.5rem] leading-[1.02] tracking-[-0.04em]">
-              You have read this one clean.
+            <h1
+              className={`mt-4 max-w-md text-[2.5rem] tracking-[-0.04em] ${
+                odiaUI ? "font-odia leading-[1.35]" : "font-display leading-[1.02]"
+              }`}
+            >
+              {odiaUI
+                ? "ଏହି ଫିଲ୍ଡ ଆପଣ ପୂରା ପଢ଼ି ସାରିଛନ୍ତି।"
+                : "You have read this one clean."}
             </h1>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed opacity-65">
-              Every card here is behind you. Ask the researcher for four fresh
-              sourced facts, or open another field.
+            <p
+              className={`mt-4 max-w-sm text-sm leading-relaxed opacity-65 ${
+                odiaUI ? "font-odia leading-[1.75]" : ""
+              }`}
+            >
+              {odiaUI
+                ? "ଏଠାରେ ସବୁ କାର୍ଡ ପଛରେ ରହିଗଲା। ଚାରିଟି ନୂଆ ସ୍ରୋତଯୁକ୍ତ କାର୍ଡ ମାଗନ୍ତୁ କିମ୍ବା ଅନ୍ୟ ଫିଲ୍ଡ ଖୋଲନ୍ତୁ।"
+                : "Every card here is behind you. Ask the researcher for four fresh sourced facts, or open another field."}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
               <button
@@ -551,18 +631,32 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
                 ) : (
                   <Sparkles size={15} />
                 )}
-                {generating ? "Researching…" : "Ask for four more"}
+                {generating
+                  ? odiaUI
+                    ? "ଖୋଜୁଛି…"
+                    : "Researching…"
+                  : odiaUI
+                    ? "ଆଉ ଚାରିଟି ମାଗନ୍ତୁ"
+                    : "Ask for four more"}
               </button>
               <button
                 type="button"
                 onClick={() => setFieldsOpen(true)}
-                className="flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 text-sm"
+                className={`flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 text-sm ${
+                  odiaUI ? "font-odia" : ""
+                }`}
               >
-                <LayoutGrid size={14} /> Open a field
+                <LayoutGrid size={14} /> {odiaUI ? "ଫିଲ୍ଡ ଖୋଲନ୍ତୁ" : "Open a field"}
               </button>
             </div>
             {generateError && (
-              <p className="mt-4 max-w-sm text-xs opacity-60">{generateError}</p>
+              <p
+                className={`mt-4 max-w-sm text-xs opacity-60 ${
+                  odiaUI ? "font-odia" : ""
+                }`}
+              >
+                {generateError}
+              </p>
             )}
           </section>
         ) : (
@@ -594,6 +688,7 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
                       index={virtualItem.index}
                       saved={savedIds.has(fact.id)}
                       chrome="minimal"
+                      active={virtualItem.index === activeIndex}
                       onOpenSources={() => setSheetFact(fact)}
                     />
                   ) : (
@@ -607,51 +702,110 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
                       {loadingMore ? (
                         <>
                           <Loader2 size={18} className="animate-spin opacity-45" />
-                          <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.2em] opacity-45">
-                            pulling the next cards
+                          <p
+                            className={`mt-5 text-[9px] opacity-45 ${
+                              odiaUI
+                                ? "font-odia tracking-[0.04em]"
+                                : "font-mono uppercase tracking-[0.2em]"
+                            }`}
+                          >
+                            {odiaUI
+                              ? "ପରବର୍ତ୍ତୀ କାର୍ଡ ଆଣୁଛି"
+                              : "pulling the next cards"}
                           </p>
                         </>
                       ) : error ? (
                         <>
-                          <p className="font-mono text-[9px] uppercase tracking-[0.2em] opacity-45">
-                            a small snag
+                          <p
+                            className={`text-[9px] opacity-45 ${
+                              odiaUI
+                                ? "font-odia tracking-[0.04em]"
+                                : "font-mono uppercase tracking-[0.2em]"
+                            }`}
+                          >
+                            {odiaUI ? "ଟିକେ ଅସୁବିଧା" : "a small snag"}
                           </p>
-                          <h2 className="mt-3 font-display text-3xl tracking-[-0.03em]">
-                            Could not fetch more.
+                          <h2
+                            className={`mt-3 text-3xl tracking-[-0.03em] ${
+                              odiaUI
+                                ? "font-odia leading-[1.35]"
+                                : "font-display"
+                            }`}
+                          >
+                            {odiaUI
+                              ? "ଆଉ କାର୍ଡ ଆଣିପାରିଲୁ ନାହିଁ।"
+                              : "Could not fetch more."}
                           </h2>
                           <button
                             type="button"
                             onClick={() => void loadPage(false)}
-                            className="mt-5 flex items-center gap-2 rounded-full border border-current/25 px-4 py-2.5 text-sm"
+                            className={`mt-5 flex items-center gap-2 rounded-full border border-current/25 px-4 py-2.5 text-sm ${
+                              odiaUI ? "font-odia" : ""
+                            }`}
                           >
-                            <RotateCw size={14} /> Retry
+                            <RotateCw size={14} /> {odiaUI ? "ପୁଣି ଚେଷ୍ଟା" : "Retry"}
                           </button>
                         </>
                       ) : generating ? (
                         <>
                           <Loader2 size={18} className="animate-spin opacity-45" />
-                          <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.2em] opacity-45">
-                            the researcher is reading
+                          <p
+                            className={`mt-5 text-[9px] opacity-45 ${
+                              odiaUI
+                                ? "font-odia tracking-[0.04em]"
+                                : "font-mono uppercase tracking-[0.2em]"
+                            }`}
+                          >
+                            {odiaUI
+                              ? "ଖୋଜକ ପଢ଼ୁଛନ୍ତି"
+                              : "the researcher is reading"}
                           </p>
                         </>
                       ) : hasMore ? (
                         <>
                           <Loader2 size={18} className="animate-spin opacity-45" />
-                          <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.2em] opacity-45">
-                            finding another card
+                          <p
+                            className={`mt-5 text-[9px] opacity-45 ${
+                              odiaUI
+                                ? "font-odia tracking-[0.04em]"
+                                : "font-mono uppercase tracking-[0.2em]"
+                            }`}
+                          >
+                            {odiaUI
+                              ? "ଅନ୍ୟ ଏକ କାର୍ଡ ଖୋଜୁଛି"
+                              : "finding another card"}
                           </p>
                         </>
                       ) : (
                         <>
-                          <span className="font-mono text-[9px] uppercase tracking-[0.22em] opacity-45">
-                            end of the stack
+                          <span
+                            className={`text-[9px] opacity-45 ${
+                              odiaUI
+                                ? "font-odia tracking-[0.04em]"
+                                : "font-mono uppercase tracking-[0.22em]"
+                            }`}
+                          >
+                            {odiaUI ? "ଷ୍ଟାକର ଶେଷ" : "end of the stack"}
                           </span>
-                          <h2 className="mt-4 max-w-md font-display text-[2.4rem] leading-[1.02] tracking-[-0.04em]">
-                            A quiet end to the scroll.
+                          <h2
+                            className={`mt-4 max-w-md text-[2.4rem] tracking-[-0.04em] ${
+                              odiaUI
+                                ? "font-odia leading-[1.35]"
+                                : "font-display leading-[1.02]"
+                            }`}
+                          >
+                            {odiaUI
+                              ? "ସ୍କ୍ରୋଲର ଶାନ୍ତ ଶେଷ।"
+                              : "A quiet end to the scroll."}
                           </h2>
-                          <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-60">
-                            Nothing repeats here. The researcher can pull four
-                            more sourced facts into this field.
+                          <p
+                            className={`mt-3 max-w-sm text-sm leading-relaxed opacity-60 ${
+                              odiaUI ? "font-odia leading-[1.75]" : ""
+                            }`}
+                          >
+                            {odiaUI
+                              ? "ଏଠାରେ କିଛି ଫେରିପାଏ ନାହିଁ। ଖୋଜକ ଏହି ଫିଲ୍ଡକୁ ଆଉ ଚାରିଟି ସ୍ରୋତଯୁକ୍ତ କାର୍ଡ ଆଣିପାରିବେ।"
+                              : "Nothing repeats here. The researcher can pull four more sourced facts into this field."}
                           </p>
                           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                             <button
@@ -665,17 +819,29 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
                               ) : (
                                 <Sparkles size={15} />
                               )}
-                              {generating ? "Researching…" : "Ask for four more"}
+                              {generating
+                                ? odiaUI
+                                  ? "ଖୋଜୁଛି…"
+                                  : "Researching…"
+                                : odiaUI
+                                  ? "ଆଉ ଚାରିଟି ମାଗନ୍ତୁ"
+                                  : "Ask for four more"}
                             </button>
                             <Link
                               href="/bookmarks"
-                              className="flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 text-sm"
+                              className={`flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 text-sm ${
+                                odiaUI ? "font-odia" : ""
+                              }`}
                             >
-                              <Library size={14} /> Library
+                              <Library size={14} /> {odiaUI ? "ପାଠାଗାର" : "Library"}
                             </Link>
                           </div>
                           {generateError && (
-                            <p className="mt-4 max-w-sm text-xs opacity-60">
+                            <p
+                              className={`mt-4 max-w-sm text-xs opacity-60 ${
+                                odiaUI ? "font-odia" : ""
+                              }`}
+                            >
                               {generateError}
                             </p>
                           )}
@@ -773,7 +939,11 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
       )}
 
       {toast && (
-        <div className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+62px)] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#f5f0e6] px-4 py-2 text-[11px] font-medium text-[#14110a] shadow-2xl">
+        <div
+          className={`pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+62px)] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#f5f0e6] px-4 py-2 text-[11px] font-medium text-[#14110a] shadow-2xl ${
+            odiaChrome() ? "font-odia" : ""
+          }`}
+        >
           {toast}
         </div>
       )}
@@ -787,32 +957,14 @@ export function Feed({ initialCategory = "" }: { initialCategory?: string }) {
       />
 
       {fieldsOpen && (
-        <div className="fixed inset-0 z-[70] bg-[#070708]">
-          <button
-            type="button"
-            onClick={() => setFieldsOpen(false)}
-            aria-label="Close fields"
-            className="absolute right-4 top-[calc(env(safe-area-inset-top)+16px)] z-[80] flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/20 text-[#f5f0e6] backdrop-blur-md"
-          >
-            <X size={17} />
-          </button>
-          <CategoryStack
-            height="100dvh"
-            tone="dark"
-            tagline={["Filed by curiosity.", "Open a field. Read without repeats."]}
-            ctaLabel="All fields"
-            onCta={() => {
-              changeCategory("");
-              setFieldsOpen(false);
-            }}
-            countLabel="fields"
-            cursorLabel="Open field"
-            onSelect={(card) => {
-              setFieldsOpen(false);
-              changeCategory(card.slug);
-            }}
-          />
-        </div>
+        <FieldPicker
+          current={category}
+          onClose={() => setFieldsOpen(false)}
+          onSelect={(slug) => {
+            setFieldsOpen(false);
+            changeCategory(slug);
+          }}
+        />
       )}
     </div>
   );

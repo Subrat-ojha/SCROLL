@@ -14,11 +14,12 @@ per field, no repeats.
 - Every card links its sources.
 - Read cards are recorded per browser and excluded from future feed requests.
 - Bookmarks are stored server-side, keyed by an anonymous device id.
-- The category picker is the provided 3D drawer stack, opened from the bottom
-  control bar.
-- 20 cards are preloaded into every field. The daily research quotas are:
-  **AI 20**, **Developer 10**, **Y Combinator 20**, **Philosophy 10**, and
-  **3 per day** for every other field.
+- The category picker is a grid of field covers, opened from the bottom
+  control bar. Pick a field to switch, or choose “All fields” for the mixed feed.
+- 20 cards are preloaded into every field, except ASCII Art which starts with
+  4. The daily research quotas are: **AI 20**, **Developer 10**, **Odia 10**,
+  **Y Combinator 20**, **Philosophy 10**, and **3 per day** for every other
+  field.
 - The **AI** field is topped up automatically every day, mixing foundational
   AI history with current research.
 - The **Developer** field mixes live GitHub releases with framework, language,
@@ -29,6 +30,14 @@ per field, no repeats.
 - The **Y Combinator** field follows the Hacker News front page. Up to 20 fresh
   stories are filed every day, each linked to the original article and its HN
   discussion.
+- The **ASCII Art** field renders photographs from the personal archive with
+  `asciify-engine/field` (`mountGlyphField`, shape-matched source-coloured
+  glyphs) and keeps the 72-column text art as a fallback. It starts with 4
+  cards; more are added on request. Unlike other fields, its cards remain
+  scrollable after being read. It is never filled by the daily quota job.
+- The **Odia** field is written entirely in Odia: 2–10 line shayari from public
+  Odia feeds and shayari sites. Card titles, summaries, detail and excerpts
+  contain no English.
 - Installable as a PWA with standalone full-screen display.
 
 ## Deployment
@@ -52,13 +61,18 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
   "http://127.0.0.1:3010/scroll/api/cron/daily?mode=developer"
 
+# 07:20 UTC — 10 Odia shayari cards
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
+  "http://127.0.0.1:3010/scroll/api/cron/daily?mode=odia"
+
 # 08:20 UTC — 10 Philosophy cards + 3 for every other field
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
   "http://127.0.0.1:3010/scroll/api/cron/daily?mode=quota"
 ```
 
-`AI_DAILY_NEW`, `DEVELOPER_DAILY_NEW`, `YCOMBINATOR_DAILY_NEW`,
-`PHILOSOPHY_DAILY_NEW` and `OTHER_DAILY_NEW` control the volume. A dry run is
+`AI_DAILY_NEW`, `DEVELOPER_DAILY_NEW`, `ODIA_DAILY_NEW`,
+`YCOMBINATOR_DAILY_NEW`, `PHILOSOPHY_DAILY_NEW` and `OTHER_DAILY_NEW` control
+the volume. A dry run is
 available to an authenticated caller:
 
 ```bash
@@ -96,6 +110,7 @@ NEXT_PUBLIC_BASE_PATH=/scroll
 CRON_SECRET=change-me
 AI_DAILY_NEW=20
 DEVELOPER_DAILY_NEW=10
+ODIA_DAILY_NEW=10
 YCOMBINATOR_DAILY_NEW=20
 PHILOSOPHY_DAILY_NEW=10
 OTHER_DAILY_NEW=3
@@ -168,4 +183,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" \
   API, keeps at most 20 new stories per UTC day, and builds each card from the
   story metadata plus the linked page's description.
 - The daily jobs on the VPS run at 04:20 (AI), 05:20 (Y Combinator),
-  06:20 (Developer) and 08:20 (quota) UTC.
+  06:20 (Developer), 07:20 (Odia) and 08:20 (quota) UTC.
+- The Odia field is never filled by the generic quota job: it has its own
+  public Odia shayari pipeline. If the live Odia sources fail, it files fewer
+  cards rather than inserting English filler.

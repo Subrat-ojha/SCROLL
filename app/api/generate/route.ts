@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/categories";
 import { getDeviceId } from "@/lib/device";
 import { generateFacts } from "@/lib/ai";
+import { generateAsciiArtFacts } from "@/lib/ascii-art";
 import { getUsedWikiTitles, insertFacts } from "@/lib/feed";
 import { WIKI_TOPICS } from "@/lib/topics";
+import { generateOdiaFacts } from "@/lib/odia";
 import { generateYCombinatorFacts } from "@/lib/ycombinator";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +45,46 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unknown category" }, { status: 400 });
     }
 
+    if (requested === "ascii-art") {
+      recent.set(deviceId, now);
+      globalRecent.push(now);
+      const facts = await generateAsciiArtFacts(4);
+      if (!facts.length) {
+        return NextResponse.json(
+          {
+            error:
+              "Every photograph in the ASCII archive has already been typed out. More coming soon.",
+          },
+          { status: 409 },
+        );
+      }
+      const inserted = await insertFacts(facts);
+      return NextResponse.json({
+        category: "ascii-art",
+        facts: inserted.map((fact) => ({ ...fact, bookmarked: false })),
+      });
+    }
+
+    if (requested === "odia") {
+      recent.set(deviceId, now);
+      globalRecent.push(now);
+      const facts = await generateOdiaFacts(4);
+      if (!facts.length) {
+        return NextResponse.json(
+          {
+            error:
+              "The Odia desk has filed everything it can find today. Come back tomorrow.",
+          },
+          { status: 409 },
+        );
+      }
+      const inserted = await insertFacts(facts);
+      return NextResponse.json({
+        category: "odia",
+        facts: inserted.map((fact) => ({ ...fact, bookmarked: false })),
+      });
+    }
+
     if (requested === "ycombinator") {
       recent.set(deviceId, now);
       globalRecent.push(now);
@@ -66,7 +108,12 @@ export async function POST(request: Request) {
     const used = await getUsedWikiTitles();
     const candidateCategories = requested
       ? CATEGORIES.filter((category) => category.slug === requested)
-      : CATEGORIES.filter((category) => category.slug !== "ycombinator");
+      : CATEGORIES.filter(
+          (category) =>
+            category.slug !== "ascii-art" &&
+            category.slug !== "odia" &&
+            category.slug !== "ycombinator",
+        );
 
     let chosen: (typeof CATEGORIES)[number] | null = null;
     let chosenTopics: string[] = [];

@@ -92,9 +92,12 @@ export async function getFeed(options: {
       on b.fact_id = f.id and b.device_id = ${options.deviceId}
     where f.status = 'published'
       and (${category} = '' or f.category = ${category})
-      and not exists (
-        select 1 from reads r
-        where r.device_id = ${options.deviceId} and r.fact_id = f.id
+      and (
+        ${category} = 'ascii-art'
+        or not exists (
+          select 1 from reads r
+          where r.device_id = ${options.deviceId} and r.fact_id = f.id
+        )
       )
       and (
         ${cursor === null}

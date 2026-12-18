@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { CATEGORIES } from "@/lib/categories";
 import { topUpCategory } from "@/lib/topup";
 import { topUpDeveloperDaily } from "@/lib/developer";
+import { topUpOdiaDaily } from "@/lib/odia";
 import { topUpYCombinatorDaily } from "@/lib/ycombinator";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const maxDuration = 300;
 
 let running = false;
 
-type Mode = "ai" | "developer" | "ycombinator" | "quota" | "all";
+type Mode = "ai" | "developer" | "odia" | "ycombinator" | "quota" | "all";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -27,6 +28,7 @@ function modeOf(request: Request): Mode {
   if (
     mode === "ai" ||
     mode === "developer" ||
+    mode === "odia" ||
     mode === "ycombinator" ||
     mode === "quota"
   ) {
@@ -39,6 +41,7 @@ function config() {
   return {
     ai: clamp(Number(process.env.AI_DAILY_NEW ?? 20), 0, 40),
     developer: clamp(Number(process.env.DEVELOPER_DAILY_NEW ?? 10), 0, 20),
+    odia: clamp(Number(process.env.ODIA_DAILY_NEW ?? 10), 0, 10),
     ycombinator: clamp(
       Number(process.env.YCOMBINATOR_DAILY_NEW ?? 20),
       0,
@@ -53,7 +56,9 @@ function quotaCategories(philosophy: number, other: number) {
   return CATEGORIES.filter(
     (category) =>
       category.slug !== "ai" &&
+      category.slug !== "ascii-art" &&
       category.slug !== "developer" &&
+      category.slug !== "odia" &&
       category.slug !== "ycombinator",
   ).map((category) => ({
     category: category.slug,
@@ -77,6 +82,7 @@ async function run(mode: Mode, dry = false) {
       mode,
       aiPerDay: limits.ai,
       developerPerDay: limits.developer,
+      odiaPerDay: limits.odia,
       ycombinatorPerDay: limits.ycombinator,
       philosophyPerDay: limits.philosophy,
       otherPerDay: limits.other,
@@ -103,6 +109,13 @@ async function run(mode: Mode, dry = false) {
       results.push({
         kind: "developer",
         ...(await topUpDeveloperDaily(limits.developer)),
+      });
+    }
+
+    if ((mode === "odia" || mode === "all") && limits.odia > 0) {
+      results.push({
+        kind: "odia",
+        ...(await topUpOdiaDaily(limits.odia)),
       });
     }
 

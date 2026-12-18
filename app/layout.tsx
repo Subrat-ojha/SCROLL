@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import {
+  Fraunces,
+  Inter,
+  JetBrains_Mono,
+  Noto_Serif_Oriya,
+} from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
 import { BASE_PATH } from "@/lib/base-path";
 import "./globals.css";
@@ -21,6 +26,13 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
+});
+
+const odia = Noto_Serif_Oriya({
+  subsets: ["latin", "oriya"],
+  variable: "--font-odia",
+  display: "swap",
+  weight: "variable",
 });
 
 export const metadata: Metadata = {
@@ -81,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${display.variable} ${mono.variable}`}
+      className={`${sans.variable} ${display.variable} ${mono.variable} ${odia.variable}`}
     >
       <body className="font-sans antialiased">
         {children}

@@ -245,6 +245,18 @@ function Art({ face, slug }: { face: Category["face"]; slug: string }) {
           <span className="cat-eclipse-note">unresolved / keep looking</span>
         </div>
       );
+    case "script":
+      return (
+        <div className="cat-art cat-art-script">
+          <span className="cat-script-mark" aria-hidden="true">
+            ଓ
+          </span>
+          <span className="cat-script-rule cat-script-rule-a" />
+          <span className="cat-script-rule cat-script-rule-b" />
+          <span className="cat-script-rule cat-script-rule-c" />
+          <span className="cat-script-note">ଓଡ଼ିଆ · କବିତା ଓ ଗଳ୍ପ</span>
+        </div>
+      );
   }
 }
 
@@ -702,6 +714,15 @@ const CSS = `
 
 .cat-art-contour .cat-contour-dot{position:absolute;left:250px;top:175px;width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 0 10px color-mix(in srgb,currentColor 14%,transparent)}
 .cat-contour-note{position:absolute;right:0;bottom:0;font-family:var(--font-mono),monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+
+.cat-face-script .cat-name{font-family:var(--font-odia),Georgia,serif;font-size:104px;line-height:1.12;letter-spacing:0}
+.cat-face-script .cat-kicker,.cat-face-script .cat-foot{font-family:var(--font-odia),Georgia,serif;letter-spacing:.03em;text-transform:none}
+.cat-art-script .cat-script-mark{position:absolute;right:-10px;top:-96px;font-family:var(--font-odia),Georgia,serif;font-size:520px;line-height:1;color:currentColor;opacity:.14}
+.cat-script-rule{position:absolute;left:0;height:1px;background:currentColor;opacity:.32}
+.cat-script-rule-a{right:0;top:96px}
+.cat-script-rule-b{right:110px;top:232px}
+.cat-script-rule-c{right:0;top:368px}
+.cat-script-note{position:absolute;left:0;bottom:0;font-family:var(--font-odia),Georgia,serif;font-size:18px;letter-spacing:.04em;opacity:.66}
 
 .cat-art-eclipse .cat-eclipse-ring{position:absolute;right:24px;top:56px;width:330px;height:330px;border-radius:50%;border:1px solid currentColor;opacity:.45}
 .cat-eclipse-core{position:absolute;right:104px;top:136px;width:170px;height:170px;border-radius:50%;background:currentColor}

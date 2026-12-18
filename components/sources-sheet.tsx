@@ -40,6 +40,7 @@ export function SourcesSheet({
 
   if (!fact) return null;
   const category = CATEGORY_BY_SLUG.get(fact.category);
+  const isOdia = fact.category === "odia";
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center">
@@ -57,12 +58,18 @@ export function SourcesSheet({
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+          <div
+            className={`flex items-center gap-2 text-[10px] text-white/50 ${
+              isOdia
+                ? "font-odia tracking-[0.06em]"
+                : "font-mono uppercase tracking-[0.18em]"
+            }`}
+          >
             <i
               className="h-1.5 w-1.5 rounded-full"
               style={{ background: category?.accent ?? "#e9c46a" }}
             />
-            {category?.name} · sources
+            {category?.name} · {isOdia ? "ସ୍ରୋତ" : "sources"}
           </div>
           <button
             type="button"
@@ -74,13 +81,23 @@ export function SourcesSheet({
           </button>
         </div>
 
-        <h2 className="mt-4 font-display text-[1.65rem] leading-[1.08] tracking-[-0.02em] text-[#f7f2e7]">
+        <h2
+          className={`mt-4 text-[1.65rem] tracking-[-0.02em] text-[#f7f2e7] ${
+            isOdia ? "font-odia leading-[1.55]" : "font-display leading-[1.08]"
+          }`}
+        >
           {fact.title}
         </h2>
 
         <div className="mt-6">
-          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">
-            Go to the source
+          <p
+            className={`text-[9px] text-white/40 ${
+              isOdia
+                ? "font-odia tracking-[0.04em]"
+                : "font-mono uppercase tracking-[0.18em]"
+            }`}
+          >
+            {isOdia ? "ମୂଳ ସ୍ରୋତକୁ ଯାଆନ୍ତୁ" : "Go to the source"}
           </p>
           <ul className="mt-2 divide-y divide-white/10">
             {fact.references.map((reference) => (
@@ -92,8 +109,16 @@ export function SourcesSheet({
                   className="flex items-start justify-between gap-4 py-3 text-sm text-white/75 transition hover:text-white"
                 >
                   <span>
-                    <span className="block">{reference.title}</span>
-                    <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-white/35">
+                    <span className={`block ${isOdia ? "font-odia" : ""}`}>
+                      {reference.title}
+                    </span>
+                    <span
+                      className={`mt-0.5 block text-[9px] text-white/35 ${
+                        isOdia
+                          ? "font-odia tracking-[0.04em]"
+                          : "font-mono uppercase tracking-[0.12em]"
+                      }`}
+                    >
                       {reference.publisher ?? referenceHost(reference.url)}
                     </span>
                   </span>
@@ -111,17 +136,28 @@ export function SourcesSheet({
           <button
             type="button"
             onClick={onToggleSave}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-3 text-sm text-white/85 transition hover:bg-white/5"
+            className={`flex flex-1 items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-3 text-sm text-white/85 transition hover:bg-white/5 ${
+              isOdia ? "font-odia" : ""
+            }`}
           >
             {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-            {saveLabel ?? (saved ? "Saved" : "Save this fact")}
+            {saveLabel ??
+              (isOdia
+                ? saved
+                  ? "ସଞ୍ଚିତ"
+                  : "ଏହା ସଞ୍ଚୟ କରନ୍ତୁ"
+                : saved
+                  ? "Saved"
+                  : "Save this fact")}
           </button>
           <button
             type="button"
             onClick={onShare}
-            className="flex items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-3 text-sm text-white/85 transition hover:bg-white/5"
+            className={`flex items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-3 text-sm text-white/85 transition hover:bg-white/5 ${
+              isOdia ? "font-odia" : ""
+            }`}
           >
-            <Share2 size={16} /> Share
+            <Share2 size={16} /> {isOdia ? "ସେୟାର କରନ୍ତୁ" : "Share"}
           </button>
         </div>
       </div>

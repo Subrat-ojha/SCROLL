@@ -17,6 +17,7 @@
     "@neon/env": "^2.1.21",
     "@neondatabase/serverless": "^1.0.2",
     "@tanstack/react-virtual": "^3.13.12",
+    "asciify-engine": "^5.1.36",
     "cheerio": "^1.2.0",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.1",

@@ -10,7 +10,8 @@ export type CategoryFace =
   | "crowd"
   | "bars"
   | "contour"
-  | "eclipse";
+  | "eclipse"
+  | "script";
 
 export type Category = {
   slug: string;
@@ -22,6 +23,7 @@ export type Category = {
   background: string;
   foreground: string;
   accent: string;
+  exampleLabel?: string;
 };
 
 export const CATEGORIES: Category[] = [
@@ -60,6 +62,18 @@ export const CATEGORIES: Category[] = [
     background: "#ff6600",
     foreground: "#1d0d02",
     accent: "#5c2400",
+  },
+  {
+    slug: "odia",
+    name: "ଓଡ଼ିଆ",
+    kicker: "କବିତା · ଗଳ୍ପ · ସମ୍ବାଦ",
+    blurb: "ଓଡ଼ିଆ କବିତା, ଗଳ୍ପ ଓ ସମ୍ବାଦ — ସବୁ କିଛି ଓଡ଼ିଆରେ।",
+    tagline: "ଓଡ଼ିଆରେ ପଢ଼ନ୍ତୁ",
+    face: "script",
+    background: "#f1e3c8",
+    foreground: "#241408",
+    accent: "#b23a1f",
+    exampleLabel: "ଓଡ଼ିଆ ପାଠ",
   },
   {
     slug: "psychology",
@@ -192,6 +206,18 @@ export const CATEGORIES: Category[] = [
     background: "#17141d",
     foreground: "#e9c46a",
     accent: "#e9c46a",
+  },
+  {
+    slug: "ascii-art",
+    name: "ASCII Art",
+    kicker: "Photos, retyped in characters",
+    blurb: "Photographs from the archive, redrawn in monospace ink.",
+    tagline: "Ink made of characters",
+    face: "terminal",
+    background: "#0a0d0a",
+    foreground: "#e6f2d8",
+    accent: "#9cff57",
+    exampleLabel: "Characters",
   },
 ];
 

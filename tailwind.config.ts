@@ -36,6 +36,7 @@ const config: Config = {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "ui-serif", "Georgia", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        odia: ["var(--font-odia)", "Noto Serif Oriya", "Georgia", "serif"],
       },
       boxShadow: {
         card: "0 1px 1px rgba(36,31,24,.04), 0 18px 50px -30px rgba(36,31,24,.35)",

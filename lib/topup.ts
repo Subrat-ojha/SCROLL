@@ -1,8 +1,10 @@
 import { CATEGORIES, CATEGORY_BY_SLUG } from "./categories";
 import { generateFacts } from "./ai";
+import { topUpAsciiArtDaily } from "./ascii-art";
 import { discoverTopics } from "./discovery";
 import { db } from "./db";
 import { getCategoryCounts, getUsedWikiTitles, insertFacts } from "./feed";
+import { topUpOdiaDaily } from "./odia";
 import { WIKI_TOPICS } from "./topics";
 import { topUpYCombinatorDaily } from "./ycombinator";
 
@@ -42,6 +44,26 @@ export async function topUpCategory(options: {
   // The Y Combinator field is a live news feed, not a research topic pile.
   if (category.slug === "ycombinator") {
     const outcome = await topUpYCombinatorDaily(wanted);
+    result.inserted = outcome.inserted;
+    result.after += outcome.inserted;
+    result.topics = outcome.titles;
+    if (outcome.error) result.error = outcome.error;
+    return result;
+  }
+
+  // ASCII Art is a fixed pool of photos converted to text art.
+  if (category.slug === "ascii-art") {
+    const outcome = await topUpAsciiArtDaily(wanted);
+    result.inserted = outcome.inserted;
+    result.after += outcome.inserted;
+    result.topics = outcome.titles;
+    if (outcome.error) result.error = outcome.error;
+    return result;
+  }
+
+  // Odia files short shayari from public Odia feeds and shayari pages.
+  if (category.slug === "odia") {
+    const outcome = await topUpOdiaDaily(wanted);
     result.inserted = outcome.inserted;
     result.after += outcome.inserted;
     result.topics = outcome.titles;
