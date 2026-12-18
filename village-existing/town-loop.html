@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hillside Town Loop</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0f24;display:grid;place-items:center;overflow:hidden}
+svg{width:min(100vw,100vh);height:min(100vw,100vh);display:block}
+
+/* one 12s day: 0% sunrise, 12-35% day, 45% dusk, 56-86% night, 100% sunrise again */
+.cyc,.hf,.hm,.hv,.fg,.tr,.st,.dk,.wl,.wl2,.rf,.rf2,.sun,.skyday,.skydusk,.skynight,.stars,.arc,.train{animation-duration:12s;animation-timing-function:linear;animation-iteration-count:infinite}
+.hf{animation-name:hf}.hm{animation-name:hm}.hv{animation-name:hv}.fg{animation-name:fg}.tr{animation-name:tr}
+.st{animation-name:st}.dk{animation-name:dk}.wl{animation-name:wl}.wl2{animation-name:wl2}.rf{animation-name:rf}.rf2{animation-name:rf2}
+.sun{animation-name:sun}.skyday{animation-name:skyday}.skydusk{animation-name:skydusk}.skynight{animation-name:skynight}.stars{animation-name:stars}
+.arc{animation-name:arc;transform-origin:540px 640px}
+.train{animation-name:train}
+
+@keyframes hf {0%,100%{fill:#e8b0a8}12%,35%{fill:#a8d1c4}45%{fill:#b3708e}56%,86%{fill:#2b386c}}
+@keyframes hm {0%,100%{fill:#c98b93}12%,35%{fill:#8cc58f}45%{fill:#8e577f}56%,86%{fill:#212c5c}}
+@keyframes hv {0%,100%{fill:#a9738c}12%,35%{fill:#5ea676}45%{fill:#6b4371}56%,86%{fill:#18224a}}
+@keyframes fg {0%,100%{fill:#7c5479}12%,35%{fill:#3d8559}45%{fill:#43295a}56%,86%{fill:#0d1333}}
+@keyframes tr {0%,100%{fill:#6a4a70}12%,35%{fill:#2d7150}45%{fill:#3a2352}56%,86%{fill:#0b112c}}
+@keyframes st {0%,100%{fill:#d7a193}12%,35%{fill:#d8c3a2}45%{fill:#86506e}56%,86%{fill:#2a3466}}
+@keyframes dk {0%,100%{fill:#5b3a55}12%,35%{fill:#4a4a55}45%{fill:#2e1e3c}56%,86%{fill:#0a0e24}}
+@keyframes wl {0%,100%{fill:#f8d6bf}12%,35%{fill:#fbf1de}45%{fill:#e6a88f}56%,86%{fill:#3b4679}}
+@keyframes wl2{0%,100%{fill:#efbca9}12%,35%{fill:#f2d2ae}45%{fill:#cc8b85}56%,86%{fill:#313a6b}}
+@keyframes rf {0%,100%{fill:#c4586b}12%,35%{fill:#d9614c}45%{fill:#93405c}56%,86%{fill:#261d4a}}
+@keyframes rf2{0%,100%{fill:#7d70a3}12%,35%{fill:#4f7ca8}45%{fill:#4d3e71}56%,86%{fill:#1b2249}}
+@keyframes smoke{0%,100%{fill:#f6e2e2}12%,35%{fill:#ffffff}45%{fill:#dcb6c6}56%,86%{fill:#5b6598}}
+@keyframes sun{0%,100%{fill:#ffb070}22%{fill:#fff3c4}45%{fill:#ff8a50}}
+
+@keyframes skyday{0%,45%,100%{opacity:0}12%,35%{opacity:1}}
+@keyframes skydusk{0%,34%,54%,100%{opacity:0}45%{opacity:1}}
+@keyframes skynight{0%,44%,97%,100%{opacity:0}56%,86%{opacity:1}}
+@keyframes stars{0%,48%,94%,100%{opacity:0}60%,84%{opacity:1}}
+@keyframes tw{50%{opacity:.2}}
+.t1{animation:tw 2s ease-in-out infinite}.t2{animation:tw 3s ease-in-out -1s infinite}
+
+@keyframes arc{0%{transform:rotate(-95deg)}45%{transform:rotate(95deg)}100%{transform:rotate(265deg)}}
+@keyframes train{0%,22%{transform:translateX(-360px)}62%,100%{transform:translateX(1100px)}}
+
+/* windows: dark panes by day, snap on one by one at dusk, off again before sunrise */
+.w{fill:#5d5a86;animation:win 12s linear infinite;animation-delay:calc(var(--d,0) * 50ms)}
+@keyframes win{0%,100%{fill:#5d5a86}12%,35%{fill:#9fd0e0}43%{fill:#3d3464}44.5%{fill:#ffd66e}86%{fill:#ffc95a}87.5%{fill:#1d2552}}
+
+.pf{transform-box:fill-box;transform-origin:center;opacity:0;animation:puff 3s linear infinite,smoke 12s linear infinite}
+@keyframes puff{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:.9}100%{transform:translate(46px,-140px) scale(2.4);opacity:0}}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="A hillside town cycling from sunrise to night and back">
+<defs>
+<linearGradient id="gDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7cc0"/><stop offset=".55" stop-color="#eb9ea8"/><stop offset="1" stop-color="#fdd3a0"/></linearGradient>
+<linearGradient id="gDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56b4e6"/><stop offset="1" stop-color="#c9eef6"/></linearGradient>
+<linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c6a"/><stop offset=".55" stop-color="#bb557b"/><stop offset="1" stop-color="#f7a05a"/></linearGradient>
+<linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a22"/><stop offset="1" stop-color="#1c2758"/></linearGradient>
+</defs>
+
+<!-- sky -->
+<rect width="1080" height="1080" fill="url(#gDawn)"/>
+<rect class="skyday" width="1080" height="1080" fill="url(#gDay)" opacity="0"/>
+<rect class="skydusk" width="1080" height="1080" fill="url(#gDusk)" opacity="0"/>
+<rect class="skynight" width="1080" height="1080" fill="url(#gNight)" opacity="0"/>
+
+<!-- stars -->
+<g class="stars" fill="#fff7d6" opacity="0">
+<circle cx="80" cy="90" r="2.2" class="t1"/><circle cx="160" cy="210" r="1.6"/><circle cx="240" cy="60" r="2.6" class="t2"/>
+<circle cx="300" cy="150" r="1.8"/><circle cx="390" cy="40" r="2" class="t1"/><circle cx="450" cy="190" r="1.6"/>
+<circle cx="520" cy="110" r="2.4" class="t2"/><circle cx="610" cy="60" r="1.7"/><circle cx="680" cy="170" r="2.2" class="t1"/>
+<circle cx="760" cy="80" r="1.6"/><circle cx="830" cy="200" r="2.6" class="t2"/><circle cx="900" cy="50" r="1.8"/>
+<circle cx="980" cy="140" r="2.2" class="t1"/><circle cx="1030" cy="260" r="1.6"/><circle cx="60" cy="300" r="1.8" class="t2"/>
+<circle cx="140" cy="380" r="1.5"/><circle cx="220" cy="290" r="2" class="t1"/><circle cx="350" cy="300" r="1.5"/>
+<circle cx="430" cy="90" r="1.6"/><circle cx="700" cy="300" r="1.8" class="t2"/><circle cx="880" cy="320" r="1.5"/>
+<circle cx="960" cy="400" r="1.8" class="t1"/><circle cx="600" cy="230" r="1.5"/><circle cx="1000" cy="40" r="2.4" class="t2"/>
+<circle cx="40" cy="180" r="1.6"/><circle cx="330" cy="230" r="2.2" class="t1"/><circle cx="790" cy="260" r="1.6"/>
+<circle cx="560" cy="30" r="1.8"/><circle cx="120" cy="40" r="1.6" class="t2"/><circle cx="650" cy="380" r="1.5"/>
+</g>
+
+<!-- sun and moon share one wheel, half a turn apart -->
+<g class="arc">
+<circle class="sun" cx="540" cy="200" r="96" opacity=".22"/>
+<circle class="sun" cx="540" cy="200" r="56"/>
+<circle cx="540" cy="1080" r="60" fill="#f6f0d8" opacity=".15"/>
+<circle cx="540" cy="1080" r="36" fill="#f6f0d8"/>
+<circle cx="528" cy="1072" r="7" fill="#e2dac0"/><circle cx="552" cy="1092" r="5" fill="#e2dac0"/><circle cx="551" cy="1068" r="3.5" fill="#e2dac0"/>
+</g>
+
+<!-- far hills -->
+<path class="hf" d="M0 610 C110 555 230 540 340 585 C450 520 610 505 720 560 C820 520 960 520 1080 575 V1080 H0 Z"/>
+
+<!-- town hill -->
+<path class="hm" d="M0 800 C200 760 300 470 560 450 C800 430 900 700 1080 720 V1080 H0 Z"/>
+<ellipse class="tr" cx="830" cy="548" rx="10" ry="30"/>
+<ellipse class="tr" cx="160" cy="700" rx="10" ry="30"/>
+<ellipse class="tr" cx="1010" cy="662" rx="10" ry="30"/>
+
+<!-- church -->
+<rect class="wl2" x="500" y="330" width="40" height="145"/>
+<path class="rf2" d="M494 330 L520 268 L546 330 Z"/>
+<rect class="w" x="513" y="352" width="14" height="22" style="--d:21"/>
+<rect class="wl" x="540" y="405" width="80" height="70"/>
+<path class="rf" d="M534 405 L580 374 L626 405 Z"/>
+<rect class="w" x="554" y="425" width="12" height="22" style="--d:9"/>
+<rect class="w" x="574" y="425" width="12" height="22" style="--d:40"/>
+<rect class="w" x="594" y="425" width="12" height="22" style="--d:3"/>
+
+<!-- houses, back to front -->
+<g transform="translate(640 505)">
+<rect class="wl" y="-70" width="80" height="70"/><path class="rf2" d="M-6 -70 L40 -104 L86 -70 Z"/>
+<rect class="w" x="14" y="-54" width="14" height="18" style="--d:30"/><rect class="w" x="52" y="-54" width="14" height="18" style="--d:14"/>
+<rect class="dk" x="33" y="-28" width="14" height="28"/>
+</g>
+<g transform="translate(735 545)">
+<rect class="rf2" x="58" y="-122" width="12" height="28"/>
+<rect class="wl2" y="-80" width="84" height="80"/><path class="rf" d="M-6 -80 L42 -114 L90 -80 Z"/>
+<rect class="w" x="12" y="-62" width="14" height="18" style="--d:6"/><rect class="w" x="35" y="-62" width="14" height="18" style="--d:48"/><rect class="w" x="58" y="-62" width="14" height="18" style="--d:25"/>
+<rect class="w" x="12" y="-32" width="14" height="18" style="--d:37"/><rect class="w" x="58" y="-32" width="14" height="18" style="--d:1"/>
+<rect class="dk" x="34" y="-30" width="16" height="30"/>
+</g>
+<!-- chimney smoke -->
+<circle class="pf" cx="799" cy="414" r="9"/>
+<circle class="pf" cx="799" cy="414" r="9" style="animation-delay:-1s,0s"/>
+<circle class="pf" cx="799" cy="414" r="9" style="animation-delay:-2s,0s"/>
+
+<g transform="translate(380 550)">
+<rect class="wl2" y="-70" width="80" height="70"/><path class="rf" d="M-6 -70 L40 -104 L86 -70 Z"/>
+<rect class="w" x="14" y="-54" width="14" height="18" style="--d:17"/><rect class="w" x="52" y="-54" width="14" height="18" style="--d:44"/>
+<rect class="w" x="14" y="-28" width="14" height="18" style="--d:28"/><rect class="w" x="52" y="-28" width="14" height="18" style="--d:8"/>
+</g>
+<g transform="translate(575 610)">
+<rect class="wl2" y="-92" width="78" height="92"/><path class="rf2" d="M-6 -92 L39 -126 L84 -92 Z"/>
+<rect class="w" x="12" y="-76" width="14" height="18" style="--d:52"/><rect class="w" x="52" y="-76" width="14" height="18" style="--d:12"/>
+<rect class="w" x="12" y="-46" width="14" height="18" style="--d:33"/><rect class="w" x="52" y="-46" width="14" height="18" style="--d:0"/>
+</g>
+<g transform="translate(850 615)">
+<rect class="wl" y="-72" width="88" height="72"/><path class="rf2" d="M-6 -72 L44 -106 L94 -72 Z"/>
+<rect class="w" x="14" y="-56" width="14" height="18" style="--d:19"/><rect class="w" x="37" y="-56" width="14" height="18" style="--d:55"/><rect class="w" x="60" y="-56" width="14" height="18" style="--d:4"/>
+<rect class="dk" x="37" y="-28" width="14" height="28"/>
+</g>
+<g transform="translate(285 625)">
+<rect class="wl" y="-90" width="70" height="90"/><path class="rf2" d="M-6 -90 L35 -124 L76 -90 Z"/>
+<rect class="w" x="12" y="-74" width="14" height="18" style="--d:43"/><rect class="w" x="44" y="-74" width="14" height="18" style="--d:23"/>
+<rect class="w" x="12" y="-44" width="14" height="18" style="--d:11"/><rect class="w" x="44" y="-44" width="14" height="18" style="--d:36"/>
+</g>
+<g transform="translate(440 640)">
+<rect class="wl" y="-80" width="96" height="80"/><path class="rf" d="M-6 -80 L48 -114 L102 -80 Z"/>
+<rect class="w" x="14" y="-62" width="14" height="18" style="--d:27"/><rect class="w" x="41" y="-62" width="14" height="18" style="--d:7"/><rect class="w" x="68" y="-62" width="14" height="18" style="--d:50"/>
+<rect class="w" x="14" y="-32" width="14" height="18" style="--d:15"/><rect class="w" x="68" y="-32" width="14" height="18" style="--d:39"/>
+<rect class="dk" x="41" y="-30" width="14" height="30"/>
+</g>
+<g transform="translate(690 650)">
+<rect class="wl" y="-78" width="92" height="78"/><path class="rf" d="M-6 -78 L46 -112 L98 -78 Z"/>
+<rect class="w" x="14" y="-60" width="14" height="18" style="--d:2"/><rect class="w" x="64" y="-60" width="14" height="18" style="--d:46"/>
+<rect class="w" x="14" y="-30" width="14" height="18" style="--d:24"/><rect class="w" x="64" y="-30" width="14" height="18" style="--d:13"/>
+<rect class="dk" x="39" y="-30" width="14" height="30"/>
+</g>
+<g transform="translate(950 715)">
+<rect class="wl2" y="-76" width="86" height="76"/><path class="rf" d="M-6 -76 L43 -110 L92 -76 Z"/>
+<rect class="w" x="14" y="-58" width="14" height="18" style="--d:34"/><rect class="w" x="58" y="-58" width="14" height="18" style="--d:10"/>
+<rect class="w" x="14" y="-30" width="14" height="18" style="--d:53"/>
+</g>
+<g transform="translate(180 725)">
+<rect class="wl2" y="-76" width="90" height="76"/><path class="rf" d="M-6 -76 L45 -110 L96 -76 Z"/>
+<rect class="w" x="14" y="-58" width="14" height="18" style="--d:20"/><rect class="w" x="38" y="-58" width="14" height="18" style="--d:42"/><rect class="w" x="62" y="-58" width="14" height="18" style="--d:5"/>
+<rect class="w" x="14" y="-30" width="14" height="18" style="--d:31"/><rect class="w" x="62" y="-30" width="14" height="18" style="--d:16"/>
+</g>
+<g transform="translate(330 745)">
+<rect class="wl2" y="-74" width="96" height="74"/><path class="rf2" d="M-6 -74 L48 -108 L102 -74 Z"/>
+<rect class="w" x="16" y="-56" width="14" height="18" style="--d:38"/><rect class="w" x="66" y="-56" width="14" height="18" style="--d:18"/>
+<rect class="w" x="16" y="-30" width="14" height="18" style="--d:49"/><rect class="w" x="66" y="-30" width="14" height="18" style="--d:26"/>
+<rect class="dk" x="41" y="-30" width="14" height="30"/>
+</g>
+<g transform="translate(560 770)">
+<rect class="wl" y="-80" width="88" height="80"/><path class="rf" d="M-6 -80 L44 -114 L94 -80 Z"/>
+<rect class="w" x="14" y="-62" width="14" height="18" style="--d:45"/><rect class="w" x="60" y="-62" width="14" height="18" style="--d:22"/>
+<rect class="w" x="14" y="-34" width="14" height="18" style="--d:9"/><rect class="w" x="60" y="-34" width="14" height="18" style="--d:35"/>
+</g>
+<g transform="translate(810 790)">
+<rect class="wl2" y="-74" width="100" height="74"/><path class="rf2" d="M-6 -74 L50 -108 L106 -74 Z"/>
+<rect class="w" x="16" y="-56" width="14" height="18" style="--d:29"/><rect class="w" x="43" y="-56" width="14" height="18" style="--d:51"/><rect class="w" x="70" y="-56" width="14" height="18" style="--d:12"/>
+<rect class="w" x="16" y="-30" width="14" height="18" style="--d:41"/><rect class="w" x="70" y="-30" width="14" height="18" style="--d:32"/>
+</g>
+<g transform="translate(80 815)">
+<rect class="wl" y="-72" width="84" height="72"/><path class="rf2" d="M-6 -72 L42 -106 L90 -72 Z"/>
+<rect class="w" x="14" y="-54" width="14" height="18" style="--d:47"/><rect class="w" x="56" y="-54" width="14" height="18" style="--d:26"/>
+</g>
+
+<!-- valley floor -->
+<path class="hv" d="M0 820 C260 800 620 835 1080 808 V1080 H0 Z"/>
+
+<!-- viaduct -->
+<path class="st" fill-rule="evenodd" d="M0 846 H1080 V1000 H0 Z
+M14 1000 V900 a31 31 0 0 1 62 0 V1000 Z M104 1000 V900 a31 31 0 0 1 62 0 V1000 Z M194 1000 V900 a31 31 0 0 1 62 0 V1000 Z
+M284 1000 V900 a31 31 0 0 1 62 0 V1000 Z M374 1000 V900 a31 31 0 0 1 62 0 V1000 Z M464 1000 V900 a31 31 0 0 1 62 0 V1000 Z
+M554 1000 V900 a31 31 0 0 1 62 0 V1000 Z M644 1000 V900 a31 31 0 0 1 62 0 V1000 Z M734 1000 V900 a31 31 0 0 1 62 0 V1000 Z
+M824 1000 V900 a31 31 0 0 1 62 0 V1000 Z M914 1000 V900 a31 31 0 0 1 62 0 V1000 Z M1004 1000 V900 a31 31 0 0 1 62 0 V1000 Z"/>
+<rect class="dk" y="842" width="1080" height="5"/>
+
+<!-- train -->
+<g class="train">
+<rect class="dk" x="78" y="828" width="14" height="4"/><rect class="dk" x="166" y="828" width="14" height="4"/><rect class="dk" x="254" y="828" width="14" height="4"/>
+<g>
+<rect class="rf2" x="0" y="806" width="82" height="34" rx="4"/><rect class="dk" x="-2" y="802" width="86" height="6" rx="2"/>
+<rect class="w" x="10" y="814" width="14" height="12"/><rect class="w" x="34" y="814" width="14" height="12"/><rect class="w" x="58" y="814" width="14" height="12"/>
+</g>
+<g transform="translate(88 0)">
+<rect class="rf2" x="0" y="806" width="82" height="34" rx="4"/><rect class="dk" x="-2" y="802" width="86" height="6" rx="2"/>
+<rect class="w" x="10" y="814" width="14" height="12"/><rect class="w" x="34" y="814" width="14" height="12"/><rect class="w" x="58" y="814" width="14" height="12"/>
+</g>
+<g transform="translate(176 0)">
+<rect class="rf2" x="0" y="806" width="82" height="34" rx="4"/><rect class="dk" x="-2" y="802" width="86" height="6" rx="2"/>
+<rect class="w" x="10" y="814" width="14" height="12"/><rect class="w" x="34" y="814" width="14" height="12"/><rect class="w" x="58" y="814" width="14" height="12"/>
+</g>
+<rect class="rf" x="264" y="812" width="56" height="28" rx="6"/>
+<rect class="rf" x="264" y="794" width="30" height="46"/>
+<rect class="dk" x="260" y="790" width="38" height="6"/>
+<rect class="w" x="272" y="800" width="14" height="12"/>
+<rect class="dk" x="304" y="798" width="9" height="14"/>
+<path class="dk" d="M320 822 L334 841 L320 841 Z"/>
+<g class="dk"><circle cx="16" cy="841" r="6"/><circle cx="66" cy="841" r="6"/><circle cx="104" cy="841" r="6"/><circle cx="154" cy="841" r="6"/>
+<circle cx="192" cy="841" r="6"/><circle cx="242" cy="841" r="6"/><circle cx="278" cy="840" r="7"/><circle cx="298" cy="840" r="7"/><circle cx="314" cy="841" r="6"/></g>
+</g>
+
+<!-- foreground -->
+<path class="fg" d="M0 945 C220 918 480 972 760 942 C900 928 1000 950 1080 932 V1080 H0 Z"/>
+<rect class="dk" x="90" y="900" width="10" height="50"/><circle class="tr" cx="95" cy="885" r="40"/>
+<rect class="dk" x="975" y="880" width="12" height="60"/><circle class="tr" cx="981" cy="862" r="50"/>
+<rect class="dk" x="700" y="915" width="8" height="35"/><circle class="tr" cx="704" cy="900" r="28"/>
+</svg>
+</body>
+</html>
